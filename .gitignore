@@ -16,3 +16,8 @@ references/
 /.agents/
 /.aws/
 /.codex/
+*.log
+*.whl
+*.tar.gz
+/roms/
+/bios/

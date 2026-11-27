@@ -37,15 +37,29 @@ can support a narrower set of files.
 | Key | Action |
 | --- | --- |
 | ↑ / ↓ | Move through the focused list |
+| Page Up / Page Down | Move one page through a list |
+| Home / End | Jump to the first or last list item |
 | ← / → | Switch lists |
 | Tab | Move focus |
 | Enter | Activate the focused control or launch the selected game |
-| / | Search the current list |
+| / | Search the current list by display name or ROM basename |
 | F | Toggle the selected favorite |
 | F2 | Open Settings |
 | F5 | Rescan |
 | Esc | Cancel a dialog or clear search and return to the list |
 | Q | Quit |
+
+Scroll with the mouse wheel and click a row to select it. Double-click the
+game name or press **Enter** to launch. Click a row’s star or press **F** to
+toggle its favorite status. **Recently Played** lists the latest successful
+plays first and moves replayed games to the top.
+
+Search ignores capitalization and stays within the current category.
+Press **Esc** to clear it and restore the full list. **F5** requests a
+read-only rescan. RATui runs one scan at a time and shows the last in-memory
+list if the same library root becomes unavailable. Favorites and play history
+survive an unavailable mount. The scanner skips linked subdirectories inside
+a system folder to prevent loops.
 
 ### Configure RetroArch cores
 

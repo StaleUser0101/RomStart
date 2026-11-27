@@ -18,3 +18,7 @@
   Add the Arcade settings tab, a paged name editor, and offline conversion.
 - Ship empty arcade reference templates and use an explicit Clear Reference
   action for local copies.
+- Search cleaned display names and ROM basenames within the selected category.
+- Render visible game rows on demand, with mouse selection, double-click
+  launching, and clickable favorites.
+- Keep Recently Played in reverse play order and serialize read-only rescans.

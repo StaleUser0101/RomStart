@@ -45,3 +45,32 @@ class LibraryTests(unittest.TestCase):
                 ["Alpha", "arc_set", "Beta (Disc 3)", "Gamma", "Zeta"],
             )
             self.assertEqual(scan(root / "missing").inaccessible, 1)
+
+    def test_scan_skips_linked_directories_and_reports_inaccessible_entries(self):
+        from os import scandir
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            system = root / "nes"
+            nested = system / "deep"
+            nested.mkdir(parents=True)
+            protected = system / "unreadable"
+            protected.mkdir()
+            source = nested / "Real.nes"
+            source.touch()
+            (nested / "Loop").symlink_to(system, target_is_directory=True)
+            (system / "Good link.nes").symlink_to(source)
+            (system / "Broken.nes").symlink_to(nested / "absent.nes")
+
+            def open_directory(path):
+                if Path(path) == protected:
+                    raise PermissionError(path)
+                return scandir(path)
+
+            with patch("ratui.library.os.scandir", side_effect=open_directory):
+                result = scan(root)
+            self.assertTrue(result.root_available)
+            self.assertEqual(result.inaccessible, 2)
+            self.assertEqual([game.name for game in result.games], ["Good link", "Real"])
+            self.assertFalse(scan(root / "missing").root_available)

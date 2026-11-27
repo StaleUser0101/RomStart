@@ -13,6 +13,7 @@ from ratui.app import RATui
 from ratui.config import Settings, Store
 from ratui.core_install import Package
 from ratui.core_settings import InstallConfirmation
+from ratui.game_list import GameList
 from ratui.game_process import LaunchResult
 from ratui.launch_dialog import LaunchDialog
 from ratui.library import SYSTEMS, Game
@@ -146,7 +147,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             await pilot.press("left", "down")
             self.assertEqual(app.category, "@favorites")
             await pilot.press("enter")
-            self.assertTrue(app.query_one("#games", OptionList).has_focus)
+            self.assertTrue(app.query_one("#games", GameList).has_focus)
             with patch("ratui.app.run_game", return_value=LaunchResult(returncode=0)) as launch:
                 await pilot.press("enter")
                 await self.wait_for_game(pilot, app)
@@ -204,7 +205,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
                 await pilot.click("#view-launch-details")
                 self.assertFalse(app.screen.query_one("#launch-diagnostics").has_class("hidden"))
                 await pilot.click("#close-launch-dialog")
-                self.assertTrue(app.query_one("#games", OptionList).has_focus)
+                self.assertTrue(app.query_one("#games", GameList).has_focus)
 
             (root / "nestopia_libretro.so").unlink()
             with patch("ratui.retroarch.shutil.which", return_value="/opt/retroarch"):
@@ -245,7 +246,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             return LaunchResult(returncode=0)
 
         async with app.run_test(size=(72, 20)) as pilot:
-            games = app.query_one("#games", OptionList)
+            games = app.query_one("#games", GameList)
             games.highlighted = 27
             games.scroll_to_highlight()
             await pilot.pause()

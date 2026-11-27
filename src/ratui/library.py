@@ -5,6 +5,7 @@ import os
 import re
 import stat
 from dataclasses import dataclass
+from functools import cached_property
 from importlib.resources import files
 from pathlib import Path
 
@@ -27,6 +28,7 @@ ARCADE = {
     "laserdisc", "mame", "model2", "model3", "neogeo", "stv",
 }
 DISC = re.compile(r"\s*(?:disc|disk|cd)\s*\d+(?:\s+of\s+\d+)?\s*", re.I)
+DESCRIPTORS = {".m3u", ".cue", ".gdi", ".ccd", ".mds", ".toc"}
 CUE_FILE = re.compile(r'^\s*(?:FILE|DATAFILE|AUDIOFILE)\s+(?:"([^"]+)"|(\S+))\s+', re.I)
 
 
@@ -36,15 +38,24 @@ class Game:
     path: Path
     name: str
 
-    @property
+    @cached_property
     def key(self) -> str:
         return str(self.path)
+
+    @cached_property
+    def search_terms(self) -> tuple[str, str]:
+        return self.name.casefold(), self.path.stem.casefold()
+
+    def matches_search(self, term: str) -> bool:
+        title, basename = self.search_terms
+        return term in title or term in basename
 
 
 @dataclass
 class ScanResult:
     games: list[Game]
     inaccessible: int
+    root_available: bool = True
 
 
 def display_name(path: Path, arcade: bool = False) -> str:
@@ -54,6 +65,9 @@ def display_name(path: Path, arcade: bool = False) -> str:
 
 
 def normalize_name(name: str, *, preserve_disc: bool = True) -> str:
+    if "(" not in name and "[" not in name:
+        return " ".join(name.split())
+
     # Handle nested tags from the outside so inner disc labels stay inside metadata.
     stack = []
     removals = []
@@ -73,7 +87,7 @@ def normalize_name(name: str, *, preserve_disc: bool = True) -> str:
 
 def components(path: Path) -> set[Path]:
     extension = path.suffix.lower()
-    if extension not in {".m3u", ".cue", ".gdi", ".ccd", ".mds", ".toc"}:
+    if extension not in DESCRIPTORS:
         return set()
     if extension == ".ccd":
         return {path.with_suffix(".img"), path.with_suffix(".sub")}
@@ -98,44 +112,54 @@ def components(path: Path) -> set[Path]:
 
 
 def scan(root: Path) -> ScanResult:
-    root = Path(os.path.abspath(root.expanduser()))
+    try:
+        root = Path(os.path.abspath(root.expanduser()))
+        with os.scandir(root) as entries:
+            folders = [entry for entry in entries if entry.name in SYSTEMS]
+    except (OSError, RuntimeError, ValueError):
+        return ScanResult([], 1, root_available=False)
+
     games = []
     inaccessible = 0
-
-    def on_error(_error: OSError) -> None:
-        nonlocal inaccessible
-        inaccessible += 1
-
-    try:
-        folders = list(root.iterdir())
-    except OSError:
-        return ScanResult([], 1)
     for folder in folders:
-        system = SYSTEMS.get(folder.name)
-        if system is None:
-            continue
         try:
-            if not folder.is_dir():
+            if not stat.S_ISDIR(folder.stat().st_mode):
                 continue
-        except OSError as error:
-            on_error(error)
+        except OSError:
+            inaccessible += 1
             continue
+
+        system = SYSTEMS[folder.name]
         candidates = []
         hidden = set()
-        for directory, dirs, names in os.walk(folder, onerror=on_error):
-            dirs[:] = [name for name in dirs if not name.startswith(".")]
-            for name in names:
-                path = Path(directory, name)
-                if name.startswith(".") or path.suffix.lower() not in system.extensions:
-                    continue
-                try:
-                    if not stat.S_ISREG(path.stat().st_mode):
-                        continue
-                except OSError as error:
-                    on_error(error)
-                    continue
-                candidates.append(path)
-                hidden.update(components(path))
+        pending = [folder.path]
+        while pending:
+            try:
+                with os.scandir(pending.pop()) as entries:
+                    for entry in entries:
+                        if entry.name.startswith("."):
+                            continue
+                        try:
+                            if entry.is_dir(follow_symlinks=False):
+                                pending.append(entry.path)
+                                continue
+                            extension = os.path.splitext(entry.name)[1].lower()
+                            if extension not in system.extensions:
+                                continue
+                            if entry.is_symlink():
+                                regular = stat.S_ISREG(entry.stat().st_mode)
+                            else:
+                                regular = entry.is_file(follow_symlinks=False)
+                            if regular:
+                                path = Path(entry.path)
+                                candidates.append(path)
+                                if extension in DESCRIPTORS:
+                                    hidden.update(components(path))
+                        except OSError:
+                            inaccessible += 1
+            except OSError:
+                inaccessible += 1
+
         games.extend(
             Game(folder.name, path, display_name(path, folder.name in ARCADE))
             for path in candidates if path not in hidden

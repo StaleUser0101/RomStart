@@ -116,3 +116,11 @@ ReferenceEditor, ReferenceEntry, ConfirmReference { align: center middle; }
 .reference-tools { height: auto; }
 SettingsDialog.wide-reference-tools .reference-tools { layout: horizontal; }
 SettingsDialog.wide-reference-tools .reference-tools .reference-actions { width: auto; }
+
+#games { overflow-x: hidden; }
+GameList > .game-list--highlighted { background: $panel; }
+GameList:focus > .game-list--highlighted {
+    background: $primary 25%;
+    color: $foreground;
+    text-style: bold;
+}

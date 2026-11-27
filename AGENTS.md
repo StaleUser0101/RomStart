@@ -8,6 +8,7 @@
 - Verify core package availability before offering installation. Leave authentication and package prompts to the native tools on the terminal.
 - Use XDG configuration and data directories, human-readable files, and atomic replacements. Preserve favorites, history, and edited arcade references across unavailable storage and upgrades.
 - Keep FBNeo and MAME reference files independent and use upstream machine lists. Keep external reference files read-only. Distribute only empty reference templates. Keep user-imported data out of the repository and distribution packages, and retain upstream attribution in converted files.
+- Keep game identity tied to the ROM path. Render only visible game rows, keep Recently Played in play order, and serialize read-only library scans.
 - Keep the interface compact and responsive. Support keyboard and mouse throughout, protect input fields from global shortcuts, and follow active Omarchy colors by default.
 - Exclude artwork, video previews, scraping, standalone emulators, per-game core overrides, playlist importing, controller navigation, playtime tracking, ROM or BIOS downloading, auditing or rebuilding, RetroArch configuration editing, database engines, and telemetry.
 - Keep the repository free of private identifiers, machine-specific paths and configuration, credentials, ROMs, BIOS files, and real collection names. Use synthetic fixtures.
