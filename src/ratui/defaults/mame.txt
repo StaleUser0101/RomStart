@@ -1,0 +1,2 @@
+# MAME reference template
+# Import an official machine list in Settings → Arcade. See README.md.

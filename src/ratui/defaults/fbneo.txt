@@ -1,0 +1,2 @@
+# FinalBurn Neo reference template
+# Import an official Arcade-only XML DAT in Settings → Arcade. See README.md.

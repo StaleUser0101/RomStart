@@ -1,0 +1,118 @@
+Screen {
+    background: $background;
+    color: $foreground;
+}
+
+#brand { padding: 0 1; }
+Brand > .brand--version { color: $text-muted; }
+.heading { color: $accent; text-style: bold; height: 1; }
+#library { height: 1fr; }
+#sidebar {
+    width: 38%;
+    min-width: 18;
+    max-width: 36;
+    padding: 0 1;
+    border-right: solid $primary;
+}
+#main { width: 1fr; padding: 0 1; }
+#systems, #games { height: 1fr; border: none; padding: 0; background: $background; }
+OptionList > .option-list--option-highlighted { background: $panel; }
+OptionList:focus > .option-list--option-highlighted { color: $foreground; text-style: bold; }
+#title { text-wrap: nowrap; text-overflow: ellipsis; }
+#search { height: 3; margin: 0; }
+#detail, #status { height: 1; color: $text-muted; text-overflow: ellipsis; }
+#status { padding: 0 1; }
+Button { margin-left: 1; }
+
+SettingsDialog, PathBrowser, InstallConfirmation { align: center middle; }
+#settings, #path-browser, #install-dialog {
+    max-width: 100%;
+    max-height: 100%;
+    background: $surface;
+    border: solid $accent;
+    padding: 0 1;
+}
+#settings { width: 96%; max-width: 108; height: 100%; max-height: 34; }
+#settings-tabs, #settings-tabs ContentSwitcher, #settings-tabs TabPane {
+    height: 1fr;
+}
+#general-settings, #core-settings, #core-columns { height: 1fr; }
+#general-settings .heading { margin-bottom: 1; }
+#preferences-heading { margin-top: 1; }
+.path-setting { height: auto; margin-bottom: 1; }
+.path-label { height: 1; }
+.path-controls { height: 1; width: 1fr; }
+.path-controls Input {
+    width: 1fr;
+    padding: 0 1;
+    background: $background;
+    background-tint: $foreground 7%;
+    color: $foreground;
+}
+.path-controls Input:focus { background-tint: $foreground 16%; }
+.path-controls Button, .settings-actions Button { min-width: 8; height: 1; }
+SettingsDialog.wide-paths .path-setting { layout: horizontal; }
+SettingsDialog.wide-paths .path-label { width: 26; }
+#settings-error, #browse-status { height: auto; color: $error; }
+.settings-actions { height: 1; align-horizontal: right; }
+
+#core-controls { height: auto; }
+SettingsDialog.wide #core-columns { layout: horizontal; }
+SettingsDialog.wide #core-systems { width: 3fr; height: 100%; }
+SettingsDialog.wide #core-controls { width: 2fr; margin-left: 1; }
+#core-systems { height: 1fr; min-height: 2; }
+#show-all { height: 1; }
+#core-note, #install-status { height: auto; color: $text-muted; }
+#core-controls Button { min-width: 14; margin-left: 0; }
+#path-browser { width: 90%; max-width: 78; height: 80%; }
+#browse-location { height: 1; text-wrap: nowrap; text-overflow: ellipsis; }
+#browse-entries { height: 1fr; }
+#install-dialog { width: 64; height: auto; }
+.dialog-buttons { height: 3; align-horizontal: right; }
+
+LaunchDialog { align: center middle; }
+#launch-dialog {
+    width: 76;
+    max-width: 100%;
+    height: auto;
+    max-height: 100%;
+    background: $surface;
+    border: solid $accent;
+    padding: 0 1;
+}
+#launch-diagnostics { height: 12; max-height: 45%; }
+#launch-diagnostics.hidden { display: none; }
+#launch-dialog .dialog-buttons Button { min-width: 6; }
+
+#arcade-scroll { height: 1fr; }
+#arcade-settings, .reference-section { height: auto; }
+.reference-section { margin-bottom: 1; }
+.reference-section Input, #reference-editor Input, .reference-dialog Input {
+    background: $background;
+    background-tint: $foreground 7%;
+    padding: 0 1;
+}
+.reference-section Input:focus, #reference-editor Input:focus, .reference-dialog Input:focus {
+    background-tint: $foreground 16%;
+}
+#fbneo-status, #mame-status { height: auto; color: $text-muted; }
+#reference-page { height: 1; width: 1fr; color: $text-muted; }
+.reference-actions { height: 1; }
+.reference-actions Button { min-width: 4; }
+.reference-actions Button:first-of-type { margin-left: 0; }
+ReferenceEditor, ReferenceEntry, ConfirmReference { align: center middle; }
+#reference-editor, .reference-dialog {
+    max-width: 100%;
+    max-height: 100%;
+    background: $surface;
+    border: solid $accent;
+    padding: 0 1;
+}
+#reference-editor { width: 96%; max-width: 108; height: 100%; max-height: 34; }
+.reference-dialog { width: 56; height: auto; }
+#reference-rows { height: 1fr; }
+#entry-error { height: auto; color: $error; }
+
+.reference-tools { height: auto; }
+SettingsDialog.wide-reference-tools .reference-tools { layout: horizontal; }
+SettingsDialog.wide-reference-tools .reference-tools .reference-actions { width: auto; }

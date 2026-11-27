@@ -1,0 +1,2 @@
+include TESTING.md
+include scripts/generate_arcade_references.py

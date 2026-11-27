@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ratui"
+version = "0.1.0"
+description = "Browse. Select. Play. A Linux terminal frontend for RetroArch."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+dependencies = ["textual>=8.2.8,<9"]
+
+[project.scripts]
+ratui = "ratui.app:main"
+
+[tool.setuptools.package-data]
+ratui = ["*.json", "*.tcss", "defaults/*.txt"]
