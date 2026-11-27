@@ -5,13 +5,13 @@ from unittest.mock import patch
 
 from textual.widgets import Input, OptionList, Select, Static
 
-from ratui.app import RATui
-from ratui.arcade_references import managed_path
-from ratui.arcade_settings import ConfirmReference, PAGE_SIZE, ReferenceEditor
-from ratui.config import Settings, Store
-from ratui.library import Game
-from ratui.retroarch import Core
-from ratui.settings import PathBrowser, SettingsDialog
+from romstart.app import RomStart
+from romstart.arcade_references import managed_path
+from romstart.arcade_settings import ConfirmReference, PAGE_SIZE, ReferenceEditor
+from romstart.config import Settings, Store
+from romstart.library import Game
+from romstart.retroarch import Core
+from romstart.settings import PathBrowser, SettingsDialog
 
 
 class ArcadeInterfaceTests(unittest.IsolatedAsyncioTestCase):
@@ -22,7 +22,7 @@ class ArcadeInterfaceTests(unittest.IsolatedAsyncioTestCase):
             "XDG_DATA_HOME": str(self.root / "data"),
         }))
         cores = {key: Core(key, key) for key in ("fbneo", "mame")}
-        self.enterContext(patch("ratui.app.installed_cores", return_value=cores))
+        self.enterContext(patch("romstart.app.installed_cores", return_value=cores))
         self.store = Store()
         self.store.save_settings(Settings(scan_on_startup=False))
         self.fbneo = managed_path(self.store.config, "fbneo")
@@ -34,7 +34,7 @@ class ArcadeInterfaceTests(unittest.IsolatedAsyncioTestCase):
         self.second = Game("arcade", self.root / "second.7z", "second")
         self.store.save_state("favorites.json", [self.first.key])
         self.store.save_state("recent.json", [self.first.key])
-        self.app = RATui(self.store)
+        self.app = RomStart(self.store)
         self.app.games = [self.first, self.second]
 
     async def test_core_switch_edit_save_and_preserve_history(self):
@@ -138,7 +138,7 @@ class ArcadeInterfaceTests(unittest.IsolatedAsyncioTestCase):
         total = 25000
         self.mame.write_text("".join(f"set{index:05d}\tSynthetic title {index}\n"
                                      for index in range(total)))
-        app = RATui(self.store)
+        app = RomStart(self.store)
         async with app.run_test(size=(80, 24)) as pilot:
             app.open_settings("arcade")
             await pilot.pause()
@@ -169,7 +169,7 @@ class ArcadeInterfaceTests(unittest.IsolatedAsyncioTestCase):
         original = self.fbneo.read_bytes()
 
         async def choose(pilot, path, kind="fbneo"):
-            with patch("ratui.arcade_settings.Path.home", return_value=folder):
+            with patch("romstart.arcade_settings.Path.home", return_value=folder):
                 await pilot.click(f"#{kind}-import")
             self.assertIsInstance(app.screen, PathBrowser)
             browser = app.screen

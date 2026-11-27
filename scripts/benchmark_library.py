@@ -12,11 +12,11 @@ from unittest.mock import patch
 
 from textual.widgets import Input
 
-from ratui.app import RATui
-from ratui.arcade_references import load_references, resolve_arcade_names
-from ratui.config import Settings, Store
-from ratui.library import scan
-from ratui.retroarch import Core
+from romstart.app import RomStart
+from romstart.arcade_references import load_references, resolve_arcade_names
+from romstart.config import Settings, Store
+from romstart.library import scan
+from romstart.retroarch import Core
 
 
 def rss_mib():
@@ -25,7 +25,7 @@ def rss_mib():
 
 
 async def measure(size):
-    with tempfile.TemporaryDirectory(prefix="ratui-benchmark-") as directory:
+    with tempfile.TemporaryDirectory(prefix="romstart-benchmark-") as directory:
         root = Path(directory)
         os.environ["XDG_CONFIG_HOME"] = str(root / "config")
         os.environ["XDG_DATA_HOME"] = str(root / "data")
@@ -54,8 +54,8 @@ async def measure(size):
         scan_time = time.perf_counter() - started
         assert len(games) == size and result.inaccessible == 0
 
-        with patch("ratui.app.installed_cores", return_value=cores), patch("ratui.app.omarchy_theme", return_value=None):
-            app = RATui(store)
+        with patch("romstart.app.installed_cores", return_value=cores), patch("romstart.app.omarchy_theme", return_value=None):
+            app = RomStart(store)
             app.games = games
             started = time.perf_counter()
             async with app.run_test(size=(96, 28)) as pilot:

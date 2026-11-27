@@ -9,16 +9,16 @@ from unittest.mock import patch
 from textual.widgets import Checkbox, Input, OptionList, Select, Static, TabbedContent
 from textual.widgets.select import InvalidSelectValueError
 
-from ratui.app import RATui
-from ratui.config import Settings, Store
-from ratui.core_install import Package
-from ratui.core_settings import InstallConfirmation
-from ratui.game_list import GameColumns, GameList
-from ratui.game_process import LaunchResult
-from ratui.launch_dialog import LaunchDialog
-from ratui.library import SYSTEMS, Game
-from ratui.retroarch import Core
-from ratui.settings import PathBrowser, SettingsDialog
+from romstart.app import RomStart
+from romstart.config import Settings, Store
+from romstart.core_install import Package
+from romstart.core_settings import InstallConfirmation
+from romstart.game_list import GameColumns, GameList
+from romstart.game_process import LaunchResult
+from romstart.launch_dialog import LaunchDialog
+from romstart.library import SYSTEMS, Game
+from romstart.retroarch import Core
+from romstart.settings import PathBrowser, SettingsDialog
 
 
 class AppTests(unittest.IsolatedAsyncioTestCase):
@@ -28,7 +28,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             scan_on_startup=False, remember_selection=False,
         )))
         self.enterContext(patch.object(store, "load_state", return_value=[]))
-        app = RATui(store)
+        app = RomStart(store)
         app.games = [Game("nes", Path(f"/synthetic/{index}.nes"), "Quest")
                      for index in range(1234)]
         app.favorites = {game.key for game in app.games[:12]}
@@ -38,7 +38,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             with (Path(__file__).resolve().parents[1] / "pyproject.toml").open("rb") as metadata:
                 version = tomllib.load(metadata)["project"]["version"]
             header = app.query_one("#brand", Static)
-            self.assertEqual(str(header.content), f"RATui v{version}")
+            self.assertEqual(str(header.content), f"RomStart v{version}")
             self.assertEqual(header.size.height, 1)
             self.assertEqual(header.visual.spans[0].style, ".brand--version")
             systems = app.query_one("#systems", OptionList)
@@ -71,8 +71,8 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.object(store, "load_settings", return_value=Settings(scan_on_startup=False)))
         self.enterContext(patch.object(store, "load_state", return_value=[]))
         self.enterContext(patch.object(store, "load_core_preferences", return_value={}))
-        self.enterContext(patch("ratui.app.installed_cores", return_value={}))
-        app = RATui(store)
+        self.enterContext(patch("romstart.app.installed_cores", return_value={}))
+        app = RomStart(store)
         app.games = [Game("nes", Path(f"/synthetic/Example ({index}).nes"), "Example Quest")
                      for index in range(30)]
         app.games.append(Game("scv", Path("/synthetic/Synthetic.zip"), "Synthetic"))
@@ -121,8 +121,8 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         )))
         self.enterContext(patch.object(store, "load_state", return_value=[]))
         self.enterContext(patch.object(store, "load_core_preferences", return_value={}))
-        self.enterContext(patch("ratui.app.installed_cores", return_value={}))
-        app = RATui(store)
+        self.enterContext(patch("romstart.app.installed_cores", return_value={}))
+        app = RomStart(store)
         app.games = [Game("scv", Path("/synthetic/Quest.zip"), "Quest")]
         full_name = SYSTEMS["scv"].name
 
@@ -179,7 +179,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         core = root / "cores" / "mesen_libretro.so"
         core.parent.mkdir()
         core.touch()
-        app = RATui(store)
+        app = RomStart(store)
         async with app.run_test(size=(80, 24)) as pilot:
             for _ in range(20):
                 if not app.scanning:
@@ -196,7 +196,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(app.category, "@favorites")
             await pilot.press("enter")
             self.assertTrue(app.query_one("#games", GameList).has_focus)
-            with patch("ratui.app.run_game", return_value=LaunchResult(returncode=0)) as launch:
+            with patch("romstart.app.run_game", return_value=LaunchResult(returncode=0)) as launch:
                 await pilot.press("enter")
                 await self.wait_for_game(pilot, app)
                 self.assertEqual(launch.call_count, 1)
@@ -221,7 +221,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             (root / f"{core_id}_libretro.so").touch()
         store = Store()
         store.save_settings(Settings(core_directory=str(root), scan_on_startup=False))
-        app = RATui(store)
+        app = RomStart(store)
         app.games = [Game("nes", rom, "Quest")]
         async with app.run_test(size=(72, 24)) as pilot:
             await pilot.press("f2")
@@ -241,7 +241,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(Store().load_core_preferences(), {"nes": "nestopia"})
             self.assertIn(app.cores["nestopia"].name, str(app.query_one("#detail", Static).content))
 
-            with patch("ratui.app.run_game", return_value=LaunchResult(
+            with patch("romstart.app.run_game", return_value=LaunchResult(
                 "RetroArch was terminated unexpectedly.", -11, output="Crash diagnostic",
             )) as launch:
                 await pilot.press("enter")
@@ -256,7 +256,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(app.query_one("#games", GameList).has_focus)
 
             (root / "nestopia_libretro.so").unlink()
-            with patch("ratui.retroarch.shutil.which", return_value="/opt/retroarch"):
+            with patch("romstart.retroarch.shutil.which", return_value="/opt/retroarch"):
                 await pilot.press("enter")
                 await self.wait_for_game(pilot, app)
                 self.assertIsInstance(app.screen, LaunchDialog)
@@ -281,8 +281,8 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.object(store, "load_state", return_value=[]))
         self.enterContext(patch.object(store, "load_core_preferences", return_value={}))
         self.enterContext(patch.object(store, "save_state"))
-        self.enterContext(patch("ratui.app.installed_cores", return_value={}))
-        app = RATui(store)
+        self.enterContext(patch("romstart.app.installed_cores", return_value={}))
+        app = RomStart(store)
         app.games = [Game("nes", Path(f"/synthetic/{index}.nes"), f"Quest {index}")
                      for index in range(40)]
         release = Event()
@@ -300,7 +300,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             await pilot.pause()
             selection = (app.category, app.selected, games.scroll_y)
             self.assertGreater(selection[2], 0)
-            with patch("ratui.app.run_game", side_effect=run) as launch:
+            with patch("romstart.app.run_game", side_effect=run) as launch:
                 try:
                     await pilot.press("enter", "enter")
                     for _ in range(20):
@@ -323,8 +323,8 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         )))
         self.enterContext(patch.object(store, "load_state", return_value=[]))
         self.enterContext(patch.object(store, "load_core_preferences", return_value={}))
-        self.enterContext(patch("ratui.app.installed_cores", return_value={}))
-        app = RATui(store)
+        self.enterContext(patch("romstart.app.installed_cores", return_value={}))
+        app = RomStart(store)
         app.games = [Game("nes", Path("/synthetic/Quest.nes"), "Quest")]
         package = Package("extra/libretro-mesen", "mesen", "/usr/bin/pacman", "/usr/bin/sudo")
         installed = {"mesen": Core("mesen", "Mesen")}
@@ -333,8 +333,8 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             await pilot.pause()
             screen = app.screen
             with (
-                patch("ratui.core_settings.available_packages", return_value=[package]),
-                patch("ratui.core_settings.installed_cores", return_value=installed),
+                patch("romstart.core_settings.available_packages", return_value=[package]),
+                patch("romstart.core_settings.installed_cores", return_value=installed),
                 patch.object(app, "suspend", return_value=nullcontext()),
                 patch.object(Package, "install", side_effect=[1, 0]) as install,
             ):
@@ -364,8 +364,8 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.object(store, "load_settings", return_value=Settings(scan_on_startup=False)))
         self.enterContext(patch.object(store, "load_state", return_value=[]))
         self.enterContext(patch.object(store, "load_core_preferences", return_value={}))
-        self.enterContext(patch("ratui.app.installed_cores", return_value={}))
-        app = RATui(store)
+        self.enterContext(patch("romstart.app.installed_cores", return_value={}))
+        app = RomStart(store)
         app.games = [Game("nes", Path("/synthetic/Quest.nes"), "Quest")]
 
         async with app.run_test(size=(110, 34)) as pilot:
@@ -409,7 +409,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         original = Settings(rom_directory=str(roms), executable=str(root / "old path"),
                             core_directory=str(cores), scan_on_startup=False)
         store.save_settings(original)
-        app = RATui(store)
+        app = RomStart(store)
         app.games = [Game("nes", nested / "Synthetic.nes", "Synthetic")]
 
         async with app.run_test(size=(80, 24)) as pilot:

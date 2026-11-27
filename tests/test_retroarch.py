@@ -3,9 +3,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ratui.config import Settings
-from ratui.library import Game
-from ratui.retroarch import Core, CoreUnavailable, compatible_cores, game_core, installed_cores, launch_args
+from romstart.config import Settings
+from romstart.library import Game
+from romstart.retroarch import Core, CoreUnavailable, compatible_cores, game_core, installed_cores, launch_args
 
 
 class RetroArchTests(unittest.TestCase):
@@ -56,7 +56,7 @@ class RetroArchTests(unittest.TestCase):
         game = Game("nes", rom, "Quest")
         core = Core("mesen", "Mesen")
         executable = str(self.root / "Retro Arch Ω")
-        with patch("ratui.retroarch.shutil.which", return_value=executable):
+        with patch("romstart.retroarch.shutil.which", return_value=executable):
             self.assertEqual(launch_args(self.settings, game, core), [
                 executable, "--fullscreen", "-L", str(library), str(rom),
             ])
@@ -72,6 +72,6 @@ class RetroArchTests(unittest.TestCase):
             library.unlink()
             with self.assertRaisesRegex(CoreUnavailable, "unavailable"):
                 launch_args(self.settings, game, core)
-        with patch("ratui.retroarch.shutil.which", return_value=None):
+        with patch("romstart.retroarch.shutil.which", return_value=None):
             with self.assertRaisesRegex(ValueError, "executable is unavailable"):
                 launch_args(self.settings, game, core)

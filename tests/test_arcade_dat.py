@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from zipfile import ZipFile
 
-from ratui.arcade_dat import import_dat
-from ratui.arcade_references import reference_text
+from romstart.arcade_dat import import_dat
+from romstart.arcade_references import reference_text
 
 FBNEO_DAT = b"""<datafile><header><name>FinalBurn Neo Arcade</name>
 <version>test</version><author>Synthetic Authors</author><license>Example license</license>

@@ -1,4 +1,4 @@
-"""Run RetroArch without sharing RATui's terminal and keep bounded diagnostics."""
+"""Run RetroArch without sharing RomStart's terminal and keep bounded diagnostics."""
 
 import re
 import signal
@@ -92,7 +92,7 @@ def run_game(settings: Settings, game: Game, core: Core | None, started: Callabl
     except (OSError, ValueError) as error:
         return LaunchResult(str(error))
 
-    directory = xdg("XDG_STATE_HOME", ".local/state") / "ratui" / "logs"
+    directory = xdg("XDG_STATE_HOME", ".local/state") / "romstart" / "logs"
     path = None
     snapshot = b""
     returncode = None

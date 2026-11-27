@@ -175,7 +175,7 @@ class SystemsSettings(Vertical):
             packages = available_packages(missing, directory)
             self.post_message(PackagesFound(system, directory, packages))
 
-        Thread(target=lookup, name="ratui-package-lookup", daemon=True).start()
+        Thread(target=lookup, name="romstart-package-lookup", daemon=True).start()
 
     @on(PackagesFound)
     def show_packages(self, event: PackagesFound) -> None:

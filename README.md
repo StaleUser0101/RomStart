@@ -1,16 +1,16 @@
-# RATui
+# RomStart
 
 **Browse. Select. Play.**
 
-RATui is a Linux terminal library and launcher for RetroArch. It targets
+RomStart is a Linux terminal library and launcher for RetroArch. It targets
 Omarchy and CachyOS and uses Python and Textual.
 
-## Run the 0.1.0 prototype
+## Run RomStart
 
 From the project root with Python 3.11 or newer and Textual installed:
 
 ```sh
-PYTHONPATH=src python -m ratui
+PYTHONPATH=src python -m romstart
 ```
 
 To install in an isolated environment with pip:
@@ -18,17 +18,27 @@ To install in an isolated environment with pip:
 ```sh
 python -m venv .venv
 .venv/bin/python -m pip install .
-.venv/bin/ratui
+.venv/bin/romstart
 ```
 
-Uninstall with `.venv/bin/python -m pip uninstall ratui`. RATui stores settings
-in `${XDG_CONFIG_HOME:-~/.config}/ratui` and favorites, recent games, and
-selection in `${XDG_DATA_HOME:-~/.local/share}/ratui`.
+Uninstall with `.venv/bin/python -m pip uninstall romstart`. RomStart stores settings
+in `${XDG_CONFIG_HOME:-~/.config}/romstart` and favorites, recent games, and
+selection in `${XDG_DATA_HOME:-~/.local/share}/romstart`.
+
+On the first launch after upgrading, RomStart copies the former profile’s
+settings, core choices, local arcade references, favorites, history, and
+selection into its XDG directories. A destination directory that already
+exists is skipped. The original profile stays available as a backup, and
+reference files chosen outside that profile stay in place. Launch
+diagnostics use the new state directory.
+
+The planned Arch package is `romstart`. The planned GitHub repository is
+`StaleUser0101/RomStart`.
 
 ## Browse and play
 
 Place ROMs in ES-DE folders such as `nes`, `snes`, or `psx` under
-`~/Games/roms`, or set a different root in General settings. RATui scans
+`~/Games/roms`, or set a different root in General settings. RomStart scans
 nested folders in the background and displays populated systems by default.
 The catalog covers 154 systems with direct RetroArch core entries in the
 upstream Linux definitions. Extension lists are system-wide. Individual cores
@@ -60,7 +70,7 @@ selected game’s title, system, core, and original ROM filename.
 
 Search ignores capitalization and stays within the current category.
 Press **Esc** to clear it and restore the full list. **F5** requests a
-read-only rescan. RATui runs one scan at a time and shows the last in-memory
+read-only rescan. RomStart runs one scan at a time and shows the last in-memory
 list if the same library root becomes unavailable. Favorites and play history
 survive an unavailable mount. The scanner skips linked subdirectories inside
 a system folder to prevent loops.
@@ -68,7 +78,7 @@ a system folder to prevent loops.
 ### Configure RetroArch cores
 
 The native defaults are `/usr/bin/retroarch` and `/usr/lib/libretro`.
-RATui reads the configured `libretro_directory` and `libretro_info_path` from
+RomStart reads the configured `libretro_directory` and `libretro_info_path` from
 RetroArch where available. Set the executable, core directory, and fullscreen
 flag in **F2 → General**. Browse opens a read-only file or folder picker.
 Switch tabs to edit additional settings, then use the shared **Save** or
@@ -79,53 +89,53 @@ and click **Save**. Enable **Show all systems** to include empty systems.
 The list uses the ES-DE catalog for system compatibility and libretro
 `.info` files for friendly names and supported formats. **Automatic** uses
 the first installed compatible core in catalog order. An explicit preference
-is stored in `${XDG_CONFIG_HOME:-~/.config}/ratui/cores.toml` and remains selected
+is stored in `${XDG_CONFIG_HOME:-~/.config}/romstart/cores.toml` and remains selected
 in your configuration if the library disappears. **Configure Core** in the
 launch failure dialog opens the relevant system in Settings.
 
 Select **Install core…** to look up missing cores. On pacman-based systems
-such as Omarchy and CachyOS, RATui checks locally indexed repositories for
+such as Omarchy and CachyOS, RomStart checks locally indexed repositories for
 compatible packages. It uses package file records where available and checks
 known or conventional libretro package names against the package index.
 Review the exact repository/package shown before choosing **Install**.
-RATui hands the terminal to sudo and pacman for their prompts. Automatic
+RomStart hands the terminal to sudo and pacman for their prompts. Automatic
 installation targets the native core directory. On other distributions,
 with a custom core directory, or when no package can be verified, install a
 compatible core through the distribution or use RetroArch’s **Core Downloader**
 if available. Point **General** at the directory containing the core and
 reopen Settings to refresh discovery.
 
-RetroArch launches using its existing configuration. RATui remains visible
+RetroArch launches using its existing configuration. RomStart remains visible
 while the game runs and accepts one game launch at a time. A clean exit adds
 the game to **Recently Played** without resetting the library selection.
 
 ### Launch diagnostics
 
 If RetroArch cannot start or reports a crash or content-loading failure, choose
-**View Details** to see captured output and the log path. RATui stores the
-three most recent logs in `${XDG_STATE_HOME:-~/.local/state}/ratui/logs`, with
+**View Details** to see captured output and the log path. RomStart stores the
+three most recent logs in `${XDG_STATE_HOME:-~/.local/state}/romstart/logs`, with
 a 128 KiB limit per launch. Long logs preserve the beginning and most recent
 output. Logs can contain local file paths and should be reviewed before sharing.
 
 For arcade BIOS errors, verify the selected core first. MAME looks for parent
 archives such as `neogeo.zip` on its ROM search path. FinalBurn Neo has its
-own BIOS search order. RATui leaves the ROM and BIOS libraries untouched.
+own BIOS search order. RomStart leaves the ROM and BIOS libraries untouched.
 See the [MAME core’s search path](https://github.com/libretro/mame/blob/master/src/osd/libretro/libretro-internal/retro_init.cpp)
 and the [FinalBurn Neo BIOS documentation](https://docs.libretro.com/library/fbneo/#bios).
 
-RATui follows Omarchy's active palette from its state directory, with support
+RomStart follows Omarchy's active palette from its state directory, with support
 for the older config-directory path. On other systems it uses terminal ANSI
 colors.
 
 ## Arcade Game Names
 
-RATui ships empty FinalBurn Neo and MAME reference templates. This keeps
+RomStart ships empty FinalBurn Neo and MAME reference templates. This keeps
 third-party naming lists out of the distribution and lets you choose a list
 that matches your ROM collection and the RetroArch core you use. For example,
 use an FBNeo DAT for an FBNeo set and the MAME list from the release your MAME
 set targets. Older MAME cores may use different set names from current releases.
 
-RATui matches ROM basenames case-insensitively using the selected arcade core.
+RomStart matches ROM basenames case-insensitively using the selected arcade core.
 The library removes bracketed and parenthetical details from matched names.
 Unmatched arcade games use their ROM basename as the display title. Across
 the library, underscores in display titles become spaced ampersands. Importing
@@ -138,7 +148,7 @@ or editing references leaves ROM files untouched.
 2. Select **FinalBurn Neo (ClrMame Pro XML, Arcade only).dat**.
 3. Use **Download raw file** on GitHub’s file page. If you use **Raw**, save
    the raw response as a `.dat` file.
-4. In RATui, open **F2 → Arcade → FinalBurn Neo → Import DAT** and select
+4. In RomStart, open **F2 → Arcade → FinalBurn Neo → Import DAT** and select
    the saved file. Review the entry count, confirm any replacement, and
    choose **Save**.
 
@@ -149,7 +159,7 @@ or editing references leaves ROM files untouched.
    **Assets** list.
 3. Download the **full driver information XML ZIP**. Its filename ends in
    `lx.zip`.
-4. In RATui, open **F2 → Arcade → MAME → Import DAT** and select the ZIP
+4. In RomStart, open **F2 → Arcade → MAME → Import DAT** and select the ZIP
    directly. Review the entry count, confirm any replacement, and choose
    **Save**.
 
@@ -170,22 +180,22 @@ or editing references leaves ROM files untouched.
   untouched.
 
 Local reference copies are stored under
-`${XDG_CONFIG_HOME:-~/.config}/ratui/references/` and survive installations
+`${XDG_CONFIG_HOME:-~/.config}/romstart/references/` and survive installations
 and upgrades. Imports and edits work offline after downloading the source.
 See [third-party notices](THIRD_PARTY.md) for upstream terms.
 
 ## Appearance
 
-RATui follows the active Omarchy palette and updates while it is open. On
-other systems or when the palette cannot be read, RATui uses terminal ANSI
+RomStart follows the active Omarchy palette and updates while it is open. On
+other systems or when the palette cannot be read, RomStart uses terminal ANSI
 colors. Older manual theme preferences are ignored and removed the next time
-you save Settings. Theme changes apply inside RATui.
+you save Settings. Theme changes apply inside RomStart.
 
 ## Milestone scope
 
 Disc handling recognizes M3U, CUE, GDI, CCD, MDS, and TOC references. ES-DE
 standalone launch commands and custom system definitions are outside the
-prototype.
+application.
 
 For distribution, the planned artifacts are Python wheels, source archives,
 and a native Arch package with a SHA256 checksum manifest. See

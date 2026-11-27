@@ -8,13 +8,13 @@ from unittest.mock import patch
 from textual import events
 from textual.widgets import Input, Static
 
-from ratui.app import RATui
-from ratui.config import Settings, Store
-from ratui.game_list import GameList
-from ratui.game_process import LaunchResult
-from ratui.launch_dialog import LaunchDialog
-from ratui.library import scan
-from ratui.retroarch import Core
+from romstart.app import RomStart
+from romstart.config import Settings, Store
+from romstart.game_list import GameList
+from romstart.game_process import LaunchResult
+from romstart.launch_dialog import LaunchDialog
+from romstart.library import scan
+from romstart.retroarch import Core
 
 
 class LibraryInteractionTests(unittest.IsolatedAsyncioTestCase):
@@ -24,7 +24,7 @@ class LibraryInteractionTests(unittest.IsolatedAsyncioTestCase):
             "XDG_CONFIG_HOME": str(self.root / "config"),
             "XDG_DATA_HOME": str(self.root / "data"),
         }))
-        self.enterContext(patch("ratui.app.installed_cores", return_value={"mame": Core("mame", "MAME")}))
+        self.enterContext(patch("romstart.app.installed_cores", return_value={"mame": Core("mame", "MAME")}))
         self.roms = self.root / "roms"
         self.store = Store()
         self.store.save_settings(Settings(rom_directory=str(self.roms), scan_on_startup=False))
@@ -40,7 +40,7 @@ class LibraryInteractionTests(unittest.IsolatedAsyncioTestCase):
             if predicate():
                 return
             await pilot.pause(0.02)
-        self.fail("RATui did not reach the expected state")
+        self.fail("RomStart did not reach the expected state")
 
     async def test_search_matches_clean_name_and_basename_in_selected_category(self):
         self.rom("arcade/odd-set.ZIP")
@@ -48,7 +48,7 @@ class LibraryInteractionTests(unittest.IsolatedAsyncioTestCase):
         reference = self.store.config / "references/mame.txt"
         reference.parent.mkdir()
         reference.write_text("odd-set\tMystery Game! (Fixture)\n")
-        app = RATui(self.store)
+        app = RomStart(self.store)
         async with app.run_test(size=(80, 24)) as pilot:
             await pilot.press("f5")
             await self.wait_until(pilot, lambda: not app.scanning)
@@ -73,7 +73,7 @@ class LibraryInteractionTests(unittest.IsolatedAsyncioTestCase):
         for index in range(40):
             self.rom(f"nes/Synthetic {index:02}.nes")
         self.store.save_state("recent.json", [str(zulu), str(zulu)])
-        app = RATui(self.store)
+        app = RomStart(self.store)
         async with app.run_test(size=(80, 22)) as pilot:
             await pilot.press("f5")
             await self.wait_until(pilot, lambda: not app.scanning)
@@ -97,7 +97,7 @@ class LibraryInteractionTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotEqual(app.focused, games)
             games.focus()
 
-            with patch("ratui.app.run_game", return_value=LaunchResult(returncode=0)) as launch:
+            with patch("romstart.app.run_game", return_value=LaunchResult(returncode=0)) as launch:
                 await pilot.click(games, offset=(5, 1))
                 launch.assert_not_called()
                 self.assertEqual(games.highlighted, 1)
@@ -119,21 +119,21 @@ class LibraryInteractionTests(unittest.IsolatedAsyncioTestCase):
             await pilot.press("left", "down", "down", "enter")
             self.assertEqual(app.category, "@recent")
             self.assertEqual([game.path for game in app.visible_games], [alpha, zulu])
-            with patch("ratui.app.run_game", return_value=LaunchResult(returncode=0)):
+            with patch("romstart.app.run_game", return_value=LaunchResult(returncode=0)):
                 await pilot.press("down", "enter")
                 await self.wait_until(pilot, lambda: app.recent[0] == str(zulu))
             self.assertEqual([game.path for game in app.visible_games], [zulu, alpha])
             self.assertEqual(app.selected.path, zulu)
             self.assertEqual(app.categories["@recent"][1], 2)
 
-            with patch("ratui.app.run_game", return_value=LaunchResult("Synthetic failure", 1)):
+            with patch("romstart.app.run_game", return_value=LaunchResult("Synthetic failure", 1)):
                 await pilot.press("down", "enter")
                 await self.wait_until(pilot, lambda: isinstance(app.screen, LaunchDialog))
                 await pilot.press("escape")
             self.assertTrue(games.has_focus)
             self.assertEqual(self.store.load_state("recent.json"), [str(zulu), str(alpha)])
 
-        restarted = RATui(self.store)
+        restarted = RomStart(self.store)
         self.assertEqual(restarted.favorites, {str(alpha)})
         self.assertEqual(restarted.recent, [str(zulu), str(alpha)])
 
@@ -142,7 +142,7 @@ class LibraryInteractionTests(unittest.IsolatedAsyncioTestCase):
         removed = self.rom("nes/deep/Removed.nes")
         self.store.save_state("favorites.json", [str(chosen)])
         self.store.save_state("recent.json", [str(chosen)])
-        app = RATui(self.store)
+        app = RomStart(self.store)
         gate = Event()
         scan_started = Event()
         runs = []
@@ -154,7 +154,7 @@ class LibraryInteractionTests(unittest.IsolatedAsyncioTestCase):
                 gate.wait(5)
             return scan(path)
 
-        self.enterContext(patch("ratui.app.scan", side_effect=controlled_scan))
+        self.enterContext(patch("romstart.app.scan", side_effect=controlled_scan))
         async with app.run_test(size=(80, 24)) as pilot:
             try:
                 await pilot.press("f5")

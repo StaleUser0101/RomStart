@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.2.0
+
+- Rename RATui to RomStart. Use `romstart` for the command and Python package,
+  and migrate the former profile into the new XDG directories on first launch.
+- Complete the RetroArch library, compatible core selection, background
+  launching and diagnostics, favorites, play history, and offline arcade
+  reference imports and editing.
+- Finalize the live Omarchy palette, compact library layout, fixed Settings
+  dimensions, and display-title normalization.
+
+## 0.1.0
 
 - Add the two-panel terminal library, search, favorites, and recently played.
 - Discover nested ROMs in ES-DE system folders and collapse supported multi-disc

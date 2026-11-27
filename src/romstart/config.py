@@ -66,8 +66,8 @@ class Settings:
 
 class Store:
     def __init__(self) -> None:
-        self.config = xdg("XDG_CONFIG_HOME", ".config") / "ratui"
-        self.data = xdg("XDG_DATA_HOME", ".local/share") / "ratui"
+        self.config = xdg("XDG_CONFIG_HOME", ".config") / "romstart"
+        self.data = xdg("XDG_DATA_HOME", ".local/share") / "romstart"
 
     def load_settings(self) -> Settings:
         settings = Settings(core_directory=str(retroarch_path("libretro_directory") or "/usr/lib/libretro"))

@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ratui.library import display_name, scan
+from romstart.library import display_name, scan
 
 
 class LibraryTests(unittest.TestCase):
@@ -72,7 +72,7 @@ class LibraryTests(unittest.TestCase):
                     raise PermissionError(path)
                 return scandir(path)
 
-            with patch("ratui.library.os.scandir", side_effect=open_directory):
+            with patch("romstart.library.os.scandir", side_effect=open_directory):
                 result = scan(root)
             self.assertTrue(result.root_available)
             self.assertEqual(result.inaccessible, 2)

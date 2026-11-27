@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ratui.config import Settings, Store
+from romstart.config import Settings, Store
 
 
 class ConfigTests(unittest.TestCase):
@@ -23,8 +23,8 @@ class ConfigTests(unittest.TestCase):
         self.store.save_state("favorites.json", ["synthetic"])
         self.assertEqual(self.store.load_settings(), settings)
         self.assertEqual(self.store.load_state("favorites.json"), ["synthetic"])
-        self.assertEqual(list(self.store.config.iterdir()), [self.root / "config/ratui/config.toml"])
-        self.assertTrue((self.root / "data/ratui/favorites.json").is_file())
+        self.assertEqual(list(self.store.config.iterdir()), [self.root / "config/romstart/config.toml"])
+        self.assertTrue((self.root / "data/romstart/favorites.json").is_file())
 
     def test_invalid_and_partial_configuration(self):
         self.store.config.mkdir(parents=True)

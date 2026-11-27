@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert official MAME list XML or a local XML DAT to RATui TSV."""
+"""Convert official MAME list XML or a local XML DAT to RomStart TSV."""
 
 import argparse
 import os
@@ -7,11 +7,11 @@ import sys
 import tempfile
 from pathlib import Path
 
-# Allow direct execution from a source checkout without an installed RATui.
+# Allow direct execution from a source checkout without an installed RomStart.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from ratui.arcade_dat import import_dat
-from ratui.arcade_references import KINDS, reference_text
+from romstart.arcade_dat import import_dat
+from romstart.arcade_references import KINDS, reference_text
 
 
 def main():

@@ -27,6 +27,7 @@ from .game_list import GameColumns, GameList
 from .game_process import LaunchResult, run_game
 from .launch_dialog import LaunchDialog
 from .library import SYSTEMS, Game, ScanResult, scan
+from .migration import migrate_legacy_profile
 from .retroarch import Core, game_core, installed_cores
 from .settings import SettingsDialog
 from .system_views import SystemHeading, SystemList, SystemRow, system_label
@@ -34,9 +35,9 @@ from .theme import omarchy_theme, terminal_theme
 
 def application_version() -> str:
     project = read_toml(Path(__file__).resolve().parents[2] / "pyproject.toml").get("project")
-    if isinstance(project, dict) and project.get("name") == "ratui":
+    if isinstance(project, dict) and project.get("name") == "romstart":
         return project["version"]
-    return version("ratui")
+    return version("romstart")
 
 
 class LibraryFooter(Footer):
@@ -68,9 +69,9 @@ class GameFinished(Message):
     result: LaunchResult
 
 
-class RATui(App[None]):
-    TITLE = "RATui"
-    CSS_PATH = "ratui.tcss"
+class RomStart(App[None]):
+    TITLE = "RomStart"
+    CSS_PATH = "romstart.tcss"
     BINDINGS = [
         Binding("left,right", "switch_panel", show=False),
         Binding("/", "search", "Search"),
@@ -101,7 +102,7 @@ class RATui(App[None]):
         self.game_status = ""
 
     def compose(self) -> ComposeResult:
-        brand = Content.assemble("RATui ", (f"v{application_version()}", ".brand--version"))
+        brand = Content.assemble("RomStart ", (f"v{application_version()}", ".brand--version"))
         with Horizontal(id="masthead"):
             yield Brand(brand, id="brand", classes="heading")
             yield Static(id="library-totals", markup=False)
@@ -137,7 +138,7 @@ class RATui(App[None]):
         if self.theme != target:
             self.theme = target
         elif changed:
-            self.mutate_reactive(RATui.theme)
+            self.mutate_reactive(RomStart.theme)
 
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
         if isinstance(self.screen, ModalScreen):
@@ -160,7 +161,7 @@ class RATui(App[None]):
         try:
             self.store.save_state(filename, values)
         except OSError as error:
-            self.notify(f"Could not save RATui state: {error}", severity="error")
+            self.notify(f"Could not save RomStart state: {error}", severity="error")
 
     def action_rescan(self) -> None:
         if self.scanning:
@@ -177,7 +178,7 @@ class RATui(App[None]):
             result.games = resolve_arcade_names(result.games, cores, preferences, references)
             self.post_message(LibraryScanned(source, result, cores, preferences, references))
 
-        Thread(target=discover, daemon=True, name="ratui-library-scan").start()
+        Thread(target=discover, daemon=True, name="romstart-library-scan").start()
 
     @on(LibraryScanned)
     def accept_scan(self, event: LibraryScanned) -> None:
@@ -350,7 +351,7 @@ class RATui(App[None]):
             result = run_game(settings, game, core, lambda: self.post_message(GameStarted()))
             self.post_message(GameFinished(game, core_name, result))
 
-        Thread(target=launch, daemon=True, name="ratui-retroarch").start()
+        Thread(target=launch, daemon=True, name="romstart-retroarch").start()
 
     @on(GameStarted)
     def game_started(self) -> None:
@@ -487,7 +488,7 @@ class RATui(App[None]):
 
     def action_quit(self) -> None:
         if self.game_status:
-            self.notify("Close RetroArch before quitting RATui.")
+            self.notify("Close RetroArch before quitting RomStart.")
             return
         if self.settings.remember_selection:
             game = self.selected
@@ -497,4 +498,9 @@ class RATui(App[None]):
 
 
 def main() -> None:
-    RATui().run()
+    store = Store()
+    try:
+        migrate_legacy_profile(store.config, store.data)
+    except (OSError, ValueError, RuntimeError) as error:
+        raise SystemExit(f"RomStart could not migrate the former profile: {error}") from None
+    RomStart(store).run()

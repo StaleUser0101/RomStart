@@ -107,7 +107,7 @@ class PathBrowser(ModalScreen[Path | None]):
             else:
                 self.post_message(DirectoryListed(resolved, entries))
 
-        Thread(target=read_directory, daemon=True, name="ratui-path-browser").start()
+        Thread(target=read_directory, daemon=True, name="romstart-path-browser").start()
 
     @on(DirectoryListed)
     def show_directory(self, event: DirectoryListed) -> None:

@@ -378,7 +378,7 @@ class ArcadeSettings(Vertical):
             else:
                 self.post_message(DatImported(kind, reference=reference))
 
-        Thread(target=convert, daemon=True, name="ratui-dat-import").start()
+        Thread(target=convert, daemon=True, name="romstart-dat-import").start()
 
     def set_importing(self, kind: str | None) -> None:
         self.importing = kind
@@ -424,7 +424,7 @@ class ArcadeSettings(Vertical):
                 return
             if self.chosen_path(kind) and managed_path(self.config, kind).exists():
                 self.app.push_screen(ConfirmReference(
-                    "Use these changes to replace RATui’s existing local copy? "
+                    "Use these changes to replace RomStart’s existing local copy? "
                     "The external reference stays untouched."
                 ), lambda approved: self.stage(kind, result) if approved else None)
             else:
@@ -442,7 +442,7 @@ class ArcadeSettings(Vertical):
 
         if self.references[kind].names or managed_path(self.config, kind).exists():
             self.app.push_screen(ConfirmReference(
-                f"Clear the {KINDS[kind]} reference? This empties RATui’s local copy on Save. "
+                f"Clear the {KINDS[kind]} reference? This empties RomStart’s local copy on Save. "
                 "External files stay untouched."
             ), cleared)
         else:

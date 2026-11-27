@@ -2,7 +2,7 @@ import subprocess
 import unittest
 from unittest.mock import patch
 
-from ratui.core_install import available_packages
+from romstart.core_install import available_packages
 
 
 class PackageTests(unittest.TestCase):
@@ -10,8 +10,8 @@ class PackageTests(unittest.TestCase):
         repo = "extra libretro-beetle-psx 1\nextra unexpected-name 2\nextra libretro-mesen 3 [installed]\n"
         owners = "\0".join(("extra", "unexpected-name", "2", "usr/lib/libretro/nestopia_libretro.so")) + "\n"
         with (
-            patch("ratui.core_install.shutil.which", side_effect=lambda name: f"/usr/bin/{name}"),
-            patch("ratui.core_install.subprocess.run", side_effect=[
+            patch("romstart.core_install.shutil.which", side_effect=lambda name: f"/usr/bin/{name}"),
+            patch("romstart.core_install.subprocess.run", side_effect=[
                 subprocess.CompletedProcess([], 0, repo),
                 subprocess.CompletedProcess([], 1, owners),
                 subprocess.CompletedProcess([], 1),
@@ -27,8 +27,8 @@ class PackageTests(unittest.TestCase):
 
     def test_unsupported_method_does_not_run_commands(self):
         with (
-            patch("ratui.core_install.shutil.which", return_value=None),
-            patch("ratui.core_install.subprocess.run") as run,
+            patch("romstart.core_install.shutil.which", return_value=None),
+            patch("romstart.core_install.subprocess.run") as run,
         ):
             self.assertEqual(available_packages(["mesen"], "/usr/lib/libretro"), [])
             run.assert_not_called()

@@ -4,14 +4,14 @@ import unittest
 from pathlib import Path
 from time import perf_counter
 
-from ratui.arcade_references import (
+from romstart.arcade_references import (
     bundled_reference, load_reference, load_references, managed_path, parse_reference, reference_text,
     resolve_arcade_names, write_reference,
 )
-from ratui.config import Settings
-from ratui.library import Game
-from ratui.retroarch import Core
-from ratui.arcade_dat import parse_dat
+from romstart.config import Settings
+from romstart.library import Game
+from romstart.retroarch import Core
+from romstart.arcade_dat import parse_dat
 
 
 class ArcadeReferenceTests(unittest.TestCase):

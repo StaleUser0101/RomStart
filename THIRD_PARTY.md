@@ -2,12 +2,12 @@
 
 ## ES-DE Linux system definitions
 
-`src/ratui/systems.json` derives folder names, display labels, extensions
+`src/romstart/systems.json` derives folder names, display labels, extensions
 (case-folded), and ordered libretro core identifiers from the official
 [ES-DE Linux system definitions](https://git.es-de.org/application/es-de-frontend/src/branch/master/resources/systems/linux/es_systems.xml).
 The snapshot was retrieved on 2026-11-27 from master. Its source XML SHA256 is
 `275bcd127fece2e467fd2e24976e05767c5d1308a1509f84d6733eff5abb7f89`.
-RATui includes entries with direct RetroArch core commands and omits those commands themselves.
+RomStart includes entries with direct RetroArch core commands and omits those commands themselves.
 
 The [ES-DE MIT license](https://git.es-de.org/application/es-de-frontend/src/branch/master/LICENSE) applies to the derived catalog.
 
@@ -43,7 +43,7 @@ dependency distributed separately.
 
 ## Arcade naming references
 
-RATui distributes empty FBNeo and MAME templates. Users can import local
+RomStart distributes empty FBNeo and MAME templates. Users can import local
 machine lists in Settings or convert them with
 `scripts/generate_arcade_references.py`. These operations extract machine
 identifiers and descriptions, preserve available source attribution, and
@@ -53,7 +53,7 @@ terms and do not grant redistribution rights.
 - **FinalBurn Neo** publishes the
   [Arcade-only XML DAT](https://github.com/libretro/FBNeo/tree/master/dats).
   The [upstream license](https://github.com/finalburnneo/FBNeo/blob/master/src/license.txt)
-  has non-commercial terms. The DAT credits FinalBurn Neo, and RATui has
+  has non-commercial terms. The DAT credits FinalBurn Neo, and RomStart has
   no verified separate redistribution grant for the populated list.
 - **MAME** publishes its machine-list XML in the
   [official release assets](https://github.com/mamedev/mame/releases).
@@ -63,4 +63,4 @@ terms and do not grant redistribution rights.
   Gregory Ember.
 
 Project source archives and wheels contain the converter code and empty
-templates. The project license covers RATui’s own code.
+templates. The project license covers RomStart’s own code.

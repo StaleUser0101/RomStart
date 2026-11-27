@@ -2,7 +2,7 @@
 
 ## Manual checks
 
-- RATui v0.1.0 on Omarchy: PlayStation games launched successfully after
+- In pre-rename testing on Omarchy, PlayStation games launched successfully after
   explicitly selecting the installed **Beetle PSX HW** core. User-confirmed
   during manual testing.
 - The user also confirmed successful FinalBurn Neo and Game Boy Advance
@@ -11,7 +11,7 @@
 
 ## Settings review
 
-1. Run `PYTHONPATH=src python -m ratui` and press **F2**.
+1. Run `PYTHONPATH=src python -m romstart` and press **F2**.
 2. Use the arrow keys on the tab bar or click a tab. Use **Tab** to reach
    the fields and buttons.
 3. In **General**, try each **Browse** button. Enter opens a directory or
@@ -41,7 +41,7 @@
 
 The user confirmed successful completion of all Milestone 4 manual library checks.
 
-1. Run `PYTHONPATH=src python -m ratui`. Open a populated system and search
+1. Run `PYTHONPATH=src python -m romstart`. Open a populated system and search
    for part of a cleaned name or original ROM basename. Try an unmatched
    term, then press **Esc**.
 2. Use the arrow keys, **Tab**, **Home**, **End**, **Page Up**, **Page Down**,
@@ -49,7 +49,7 @@ The user confirmed successful completion of all Milestone 4 manual library check
    its star to toggle favorites, and double-click its name or press
    **Enter** to launch.
 3. Replay an item from **Recently Played** and confirm it moves to the top.
-   Restart RATui and check that history and favorites are preserved.
+   Restart RomStart and check that history and favorites are preserved.
 4. In a synthetic test library, add or remove a file and press **F5**.
    Press **F5** repeatedly during a scan and check that only one scan starts.
    Make the synthetic library root temporarily unavailable and confirm
@@ -90,7 +90,7 @@ delay the background scan until the operating system returns.
 
 ## Library and Settings visual review
 
-1. Run `PYTHONPATH=src python -m ratui`. Check the totals in the header and the
+1. Run `PYTHONPATH=src python -m romstart`. Check the totals in the header and the
    sidebar’s Library and Systems sections. Switch among All Games, Favorites,
    Recently Played, and an individual system. Check the right-aligned System
    column in the first three views and the selected game’s details in each.
@@ -101,5 +101,5 @@ delay the background scan until the operating system returns.
    keyboard and mouse navigation, and confirm that Save, Cancel, focused
    controls, and disabled controls are visually distinct.
 4. Resize to 48×14 and verify the Settings actions remain reachable. While
-   RATui is open, switch between a light and a dark Omarchy palette and check
+   RomStart is open, switch between a light and a dark Omarchy palette and check
    the library and Settings. On a terminal without Omarchy, check ANSI colors.

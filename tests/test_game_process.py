@@ -7,24 +7,24 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from ratui.config import Settings
-from ratui.game_process import LOG_COUNT, LOG_LIMIT, run_game
-from ratui.library import Game
-from ratui.retroarch import Core
+from romstart.config import Settings
+from romstart.game_process import LOG_COUNT, LOG_LIMIT, run_game
+from romstart.library import Game
+from romstart.retroarch import Core
 
 
 class GameProcessTests(unittest.TestCase):
     def setUp(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.dict(os.environ, {"XDG_STATE_HOME": str(root)}))
-        self.logs = root / "ratui/logs"
+        self.logs = root / "romstart/logs"
         self.game = Game("nes", root / "Synthetic.nes", "Synthetic")
         self.core = Core("mesen", "Mesen")
         self.settings = Settings()
         self.started = Mock()
 
     def run_child(self, source):
-        with patch("ratui.game_process.launch_args", return_value=[sys.executable, "-c", source]):
+        with patch("romstart.game_process.launch_args", return_value=[sys.executable, "-c", source]):
             return run_game(self.settings, self.game, self.core, self.started)
 
     def test_stdout_and_stderr_are_logged_and_warnings_allow_clean_exit(self):
@@ -61,8 +61,8 @@ class GameProcessTests(unittest.TestCase):
 
     def test_spawn_failure_redirects_all_streams_and_reports_error(self):
         with (
-            patch("ratui.game_process.launch_args", return_value=["/fake/retroarch"]),
-            patch("ratui.game_process.subprocess.Popen", side_effect=OSError("cannot start")) as popen,
+            patch("romstart.game_process.launch_args", return_value=["/fake/retroarch"]),
+            patch("romstart.game_process.subprocess.Popen", side_effect=OSError("cannot start")) as popen,
         ):
             result = run_game(self.settings, self.game, self.core, self.started)
         popen.assert_called_once_with(

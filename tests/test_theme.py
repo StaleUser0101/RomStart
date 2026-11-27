@@ -6,9 +6,9 @@ from unittest.mock import patch
 
 from textual.widgets import Button, Input, Select, TabbedContent
 
-from ratui.app import RATui
-from ratui.config import Settings, Store
-from ratui.theme import contrast_ratio, omarchy_theme, terminal_theme
+from romstart.app import RomStart
+from romstart.config import Settings, Store
+from romstart.theme import contrast_ratio, omarchy_theme, terminal_theme
 
 DARK = '''mode = "dark"
 background = "#202020"
@@ -89,10 +89,10 @@ class AutomaticThemeTests(unittest.IsolatedAsyncioTestCase):
         self.path.write_text(DARK)
         self.store = Store()
         self.store.save_settings(Settings(scan_on_startup=False))
-        self.enterContext(patch("ratui.app.installed_cores", return_value={}))
+        self.enterContext(patch("romstart.app.installed_cores", return_value={}))
 
     async def test_automatic_reacts_to_live_replacement_and_terminal_fallback(self):
-        app = RATui(self.store)
+        app = RomStart(self.store)
         async with app.run_test() as pilot:
             self.assertEqual(app.theme, "omarchy")
             self.assertTrue(app.current_theme.dark)
@@ -108,7 +108,7 @@ class AutomaticThemeTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(app.current_theme.ansi)
 
     async def test_settings_controls_follow_light_and_dark_palettes(self):
-        app = RATui(self.store)
+        app = RomStart(self.store)
         async with app.run_test(size=(80, 24)) as pilot:
             await pilot.press("f2")
             screen = app.screen
@@ -160,7 +160,7 @@ class AutomaticThemeTests(unittest.IsolatedAsyncioTestCase):
     async def test_legacy_manual_theme_is_ignored_and_removed_on_save(self):
         config = self.store.config / "config.toml"
         config.write_text(config.read_text() + 'theme = "catppuccin-latte"\n')
-        app = RATui(self.store)
+        app = RomStart(self.store)
         async with app.run_test(size=(48, 14)) as pilot:
             self.assertEqual(app.theme, "omarchy")
             await pilot.press("f2")
