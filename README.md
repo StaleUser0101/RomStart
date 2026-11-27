@@ -50,9 +50,13 @@ can support a narrower set of files.
 | Q | Quit |
 
 Scroll with the mouse wheel and click a row to select it. Double-click the
-game name or press **Enter** to launch. Click a row’s star or press **F** to
-toggle its favorite status. **Recently Played** lists the latest successful
+game name or press **Enter** to launch. Click the space to the left of a game
+title or press **F** to toggle its favorite status. Only favorites show a star. **Recently Played** lists the latest successful
 plays first and moves replayed games to the top.
+
+The header shows the total games and detected systems. All Games, Favorites,
+and Recently Played show a System column. The details below the list show the
+selected game’s title, system, core, and original ROM filename.
 
 Search ignores capitalization and stays within the current category.
 Press **Esc** to clear it and restore the full list. **F5** requests a
@@ -123,8 +127,9 @@ set targets. Older MAME cores may use different set names from current releases.
 
 RATui matches ROM basenames case-insensitively using the selected arcade core.
 The library removes bracketed and parenthetical details from matched names.
-Unmatched games display their original ROM basename. Importing and editing
-references never modifies ROM files.
+Unmatched arcade games use their ROM basename as the display title. Across
+the library, underscores in display titles become spaced ampersands. Importing
+or editing references leaves ROM files untouched.
 
 ### FinalBurn Neo
 
@@ -171,21 +176,10 @@ See [third-party notices](THIRD_PARTY.md) for upstream terms.
 
 ## Appearance
 
-Open **F2 → Appearance** and select a theme to preview it immediately.
-**Save** keeps the selection for the next launch. **Cancel** or **Esc**
-restores the saved choice.
-
-- **Automatic (Omarchy)** follows the active Omarchy colors and picks up
-  changes while RATui is open. If the palette is missing or unreadable,
-  RATui uses terminal ANSI colors.
-- **Terminal Default** uses the terminal’s ANSI palette independently of
-  Omarchy.
-- **Tokyo Night**, **Catppuccin Mocha**, **Gruvbox Dark**, **Nord**,
-  **Everforest**, and **Catppuccin Latte** use built-in palettes. Latte is
-  a light theme. See [third-party notices](THIRD_PARTY.md) for sources.
-
-Theme settings apply inside RATui. Omarchy and terminal configuration
-files remain untouched.
+RATui follows the active Omarchy palette and updates while it is open. On
+other systems or when the palette cannot be read, RATui uses terminal ANSI
+colors. Older manual theme preferences are ignored and removed the next time
+you save Settings. Theme changes apply inside RATui.
 
 ## Milestone scope
 

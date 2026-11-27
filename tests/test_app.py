@@ -13,7 +13,7 @@ from ratui.app import RATui
 from ratui.config import Settings, Store
 from ratui.core_install import Package
 from ratui.core_settings import InstallConfirmation
-from ratui.game_list import GameList
+from ratui.game_list import GameColumns, GameList
 from ratui.game_process import LaunchResult
 from ratui.launch_dialog import LaunchDialog
 from ratui.library import SYSTEMS, Game
@@ -47,7 +47,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             for terminal_width in (110, 52):
                 await pilot.resize_terminal(terminal_width, 24)
                 await pilot.pause()
-                rows = [systems.render_line(index) for index in range(4)]
+                rows = [systems.render_line(index) for index in (0, 1, 2, 5)]
                 widths.append(rows[0].cell_length)
                 for row, count in zip(rows, ("1,234", "12", "1", "1,234"), strict=True):
                     label, actual = row.text.rstrip().rsplit(" ", 1)
@@ -62,9 +62,57 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn(None, highlight)
             self.assertGreater(widths[0], widths[1])
             sidebar_width = systems.size.width
-            await pilot.click("#systems", offset=(len(rows[3].text.rstrip()) - 1, 3))
+            await pilot.click("#systems", offset=(len(rows[3].text.rstrip()) - 1, 5))
             self.assertEqual(app.category, "nes")
             self.assertEqual(systems.size.width, sidebar_width)
+
+    async def test_library_columns_totals_and_game_details(self):
+        store = Store()
+        self.enterContext(patch.object(store, "load_settings", return_value=Settings(scan_on_startup=False)))
+        self.enterContext(patch.object(store, "load_state", return_value=[]))
+        self.enterContext(patch.object(store, "load_core_preferences", return_value={}))
+        self.enterContext(patch("ratui.app.installed_cores", return_value={}))
+        app = RATui(store)
+        app.games = [Game("nes", Path(f"/synthetic/Example ({index}).nes"), "Example Quest")
+                     for index in range(30)]
+        app.games.append(Game("scv", Path("/synthetic/Synthetic.zip"), "Synthetic"))
+        app.favorites = {app.games[0].key}
+        app.recent = [app.games[-1].key]
+
+        async with app.run_test(size=(80, 24)) as pilot:
+            games = app.query_one("#games", GameList)
+            columns = app.query_one("#game-columns", GameColumns)
+            self.assertEqual(str(app.query_one("#library-totals", Static).content), "31 games  ·  2 systems")
+            self.assertEqual(app.screen.active_bindings["enter"].binding.description, "Launch")
+            for width in (80, 48):
+                await pilot.resize_terminal(width, 24)
+                heading = columns.render()
+                row = games.render_line(0)
+                self.assertTrue(heading.plain.endswith("System"))
+                self.assertTrue(row.text.endswith("NES"))
+                self.assertEqual(heading.cell_len, row.cell_length)
+                self.assertTrue(row.text.startswith("★  Example"))
+            self.assertTrue(games.render_line(1).text.startswith("   "))
+            detail = app.query_one("#detail", Static)
+            self.assertEqual(detail.region.width, app.query_one("#main").region.width)
+            self.assertEqual(detail.styles.border_top, app.query_one("#sidebar").styles.border_right)
+            detail_region = detail.region
+            await pilot.press("end")
+            self.assertGreater(games.scroll_y, 0)
+            self.assertEqual(detail.region, detail_region)
+            await pilot.press("home")
+            self.assertEqual(str(detail.content), "Example Quest  ·  NES\nCore  No compatible core\nROM   Example (0).nes")
+
+            await pilot.press("left", "down")
+            self.assertEqual(app.category, "@favorites")
+            self.assertTrue(columns.render().plain.endswith("System"))
+            await pilot.press("down")
+            self.assertEqual(app.category, "@recent")
+            self.assertTrue(columns.render().plain.endswith("System"))
+            await pilot.press("down", "enter")
+            self.assertEqual(app.category, "nes")
+            self.assertNotIn("System", columns.render().plain)
+            self.assertEqual(games.render_line(0).text.strip(), "★  Example Quest")
 
     async def test_system_labels_and_tooltips_follow_available_width(self):
         store = Store()
@@ -80,15 +128,15 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
 
         async with app.run_test(size=(110, 24), tooltips=True) as pilot:
             sidebar = app.query_one("#systems", OptionList)
-            self.assertIn("Super Cassette Vision", sidebar.render_line(3).text)
-            await pilot.click("#systems", offset=(0, 3))
+            self.assertIn("Super Cassette Vision", sidebar.render_line(5).text)
+            await pilot.click("#systems", offset=(0, 5))
             self.assertEqual(app.category, "scv")
             title = app.query_one("#title", Static)
             self.assertEqual(str(title.content), "Super Cassette Vision  ·  1")
 
             await pilot.resize_terminal(36, 24)
-            await pilot.hover("#systems", offset=(0, 3))
-            self.assertIn("…", sidebar.render_line(3).text)
+            await pilot.hover("#systems", offset=(0, 5))
+            self.assertIn("…", sidebar.render_line(5).text)
             self.assertEqual(str(sidebar.tooltip), full_name)
             self.assertTrue(str(title.content).endswith("  ·  1"))
             self.assertEqual(str(title.tooltip), full_name)
@@ -310,6 +358,36 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
                     else:
                         self.assertIn("Installed", status)
                         self.assertEqual(app.cores, installed)
+
+    async def test_settings_dimensions_and_actions_stay_fixed_across_tabs(self):
+        store = Store()
+        self.enterContext(patch.object(store, "load_settings", return_value=Settings(scan_on_startup=False)))
+        self.enterContext(patch.object(store, "load_state", return_value=[]))
+        self.enterContext(patch.object(store, "load_core_preferences", return_value={}))
+        self.enterContext(patch("ratui.app.installed_cores", return_value={}))
+        app = RATui(store)
+        app.games = [Game("nes", Path("/synthetic/Quest.nes"), "Quest")]
+
+        async with app.run_test(size=(110, 34)) as pilot:
+            await pilot.press("f2")
+            screen = app.screen
+            dialog = screen.query_one("#settings")
+            controls = [screen.query_one(selector) for selector in ("#save", "#cancel")]
+            tabs = screen.query_one("#settings-tabs", TabbedContent)
+            for size, expected_height in (((110, 34), 22), ((48, 14), 14)):
+                await pilot.resize_terminal(*size)
+                tabs.active = "general"
+                await pilot.pause()
+                regions = [widget.region for widget in [dialog, *controls]]
+                self.assertEqual(dialog.region.height, expected_height)
+                self.assertTrue(all(region.bottom <= size[1] for region in regions))
+                for tab in ("systems-cores", "arcade"):
+                    await pilot.click(f"#--content-tab-{tab}")
+                    self.assertEqual(tabs.active, tab)
+                    self.assertEqual([widget.region for widget in [dialog, *controls]], regions)
+                    if tab == "systems-cores":
+                        systems = screen.query_one("#core-systems", OptionList)
+                        self.assertEqual(systems.styles.gutter.width, 0)
 
     async def test_settings_tabs_keep_drafts_and_browse_paths(self):
         from textual.containers import VerticalScroll

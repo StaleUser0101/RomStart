@@ -11,8 +11,42 @@ from textual.message import Message
 from textual.reactive import reactive
 from textual.scroll_view import ScrollView
 from textual.strip import Strip
+from textual.widgets import Static
 
 from .library import Game
+from .system_views import system_label
+
+
+FAVORITE_WIDTH = 3
+
+
+def format_columns(title: str, system: str | None, width: int, star: str = " ") -> Text:
+    row = Text(f"{star:<{FAVORITE_WIDTH}}{title}", no_wrap=True)
+    if system is None:
+        row.truncate(width, overflow="ellipsis", pad=True)
+    else:
+        system_width = min(22, max(1, width // 3))
+        title_width = max(0, width - system_width - 2)
+        row.truncate(title_width, overflow="ellipsis", pad=True)
+        label = Text(system, no_wrap=True)
+        label.truncate(system_width, overflow="ellipsis")
+        row.append(" " * max(0, width - row.cell_len - label.cell_len))
+        row.append_text(label)
+        row.truncate(width)
+    return row
+
+
+class GameColumns(Static):
+    show_systems = reactive(True)
+
+    def render(self) -> Text:
+        return format_columns(
+            "Game title", "System" if self.show_systems else None, self.content_size.width,
+        )
+
+    def on_resize(self) -> None:
+        self.refresh()
+
 
 
 class GameList(ScrollView, inherit_bindings=False):
@@ -24,7 +58,7 @@ class GameList(ScrollView, inherit_bindings=False):
         Binding("pagedown", "page_down", show=False),
         Binding("home", "first", show=False),
         Binding("end", "last", show=False),
-        Binding("enter", "select", show=False),
+        Binding("enter", "select", "Launch"),
     ]
     highlighted: reactive[int | None] = reactive(None, init=False)
 
@@ -41,6 +75,7 @@ class GameList(ScrollView, inherit_bindings=False):
 
     def __init__(self, *, id: str) -> None:
         super().__init__(id=id)
+        self.show_systems = True
         self.games: list[Game] = []
         self.favorites: set[str] = set()
         self.last_clicked: Game | None = None
@@ -63,9 +98,9 @@ class GameList(ScrollView, inherit_bindings=False):
         if not 0 <= index < len(self.games):
             return Strip.blank(width, self.visual_style.rich_style)
         game = self.games[index]
-        star = "★" if game.key in self.favorites else "☆"
-        row = Text(f"{star}  {game.name}")
-        row.truncate(width, overflow="ellipsis", pad=True)
+        star = "★" if game.key in self.favorites else " "
+        row = format_columns(game.name, system_label(game.system) if self.show_systems else None,
+                             width, star)
         style = (self.get_visual_style("game-list--highlighted") if index == self.highlighted
                  else self.visual_style)
         return Strip([Segment(row.plain, style.rich_style)], width)
@@ -115,7 +150,7 @@ class GameList(ScrollView, inherit_bindings=False):
         if 0 <= index < len(self.games):
             game = self.games[index]
             self.highlighted = index
-            if offset.x == 0:
+            if offset.x < FAVORITE_WIDTH - 1:
                 self.last_clicked = None
                 if event.chain == 1:
                     self.post_message(self.FavoriteRequested(game))

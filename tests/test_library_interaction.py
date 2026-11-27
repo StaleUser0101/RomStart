@@ -107,7 +107,7 @@ class LibraryInteractionTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(app.categories["@favorites"][1], 1)
                 await pilot.press("f")
                 self.assertEqual(app.categories["@favorites"][1], 0)
-                self.assertTrue(games.render_line(0).text.startswith("☆"))
+                self.assertTrue(games.render_line(0).text.startswith("   "))
                 await pilot.click(games, offset=(0, 0))
                 await pilot.click(games, offset=(5, 0), times=2)
                 await self.wait_until(pilot, lambda: not app.game_status and launch.called)

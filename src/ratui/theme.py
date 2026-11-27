@@ -1,4 +1,4 @@
-"""Built-in palettes and read-only detection of the active Omarchy theme."""
+"""Read-only detection of the active Omarchy theme."""
 
 import os
 import re
@@ -8,21 +8,7 @@ from textual.theme import Theme
 from .config import read_toml, xdg
 
 
-THEME_CHOICES = {
-    "automatic": "Automatic (Omarchy)",
-    "terminal": "Terminal Default",
-    "tokyo-night": "Tokyo Night",
-    "catppuccin-mocha": "Catppuccin Mocha",
-    "gruvbox-dark": "Gruvbox Dark",
-    "nord": "Nord",
-    "everforest": "Everforest",
-    "catppuccin-latte": "Catppuccin Latte",
-}
 HEX_COLOR = re.compile(r"#[0-9a-fA-F]{6}")
-
-
-def theme_choice(value: str) -> str:
-    return value if value in THEME_CHOICES else "automatic"
 
 
 def terminal_theme() -> str:
@@ -67,37 +53,6 @@ def palette_theme(
             "footer-description-foreground": foreground,
         },
     )
-
-
-# Values come from the upstream palettes cited in THIRD_PARTY.md. RATui assigns
-# its own UI roles to these colors.
-PRESETS = {
-    "tokyo-night": palette_theme(
-        "ratui-tokyo-night", background="#1a1b26", foreground="#c0caf5",
-        accent="#7aa2f7", surface="#202330", selection="#29355a", muted="#a9b1d6", error="#f7768e",
-    ),
-    "catppuccin-mocha": palette_theme(
-        "ratui-catppuccin-mocha", background="#1e1e2e", foreground="#cdd6f4",
-        accent="#cba6f7", surface="#313244", selection="#45475a", muted="#a6adc8", error="#f38ba8",
-    ),
-    "gruvbox-dark": palette_theme(
-        "ratui-gruvbox-dark", background="#282828", foreground="#ebdbb2",
-        accent="#fabd2f", surface="#3c3836", selection="#504945", muted="#bdae93", error="#fb4934",
-    ),
-    "nord": palette_theme(
-        "ratui-nord", background="#2e3440", foreground="#eceff4",
-        accent="#88c0d0", surface="#3b4252", selection="#434c5e", muted="#d8dee9", error="#bf616a",
-    ),
-    "everforest": palette_theme(
-        "ratui-everforest", background="#2d353b", foreground="#d3c6aa",
-        accent="#a7c080", surface="#232a2e", selection="#3d484d", muted="#9da9a0", error="#e67e80",
-    ),
-    "catppuccin-latte": palette_theme(
-        "ratui-catppuccin-latte", background="#eff1f5", foreground="#4c4f69",
-        accent="#8839ef", surface="#eff1f5", selection="#ccd0da", muted="#5c5f77",
-        error="#d20f39", dark=False,
-    ),
-}
 
 
 def omarchy_theme() -> Theme | None:

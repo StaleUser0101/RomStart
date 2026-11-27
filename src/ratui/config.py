@@ -62,7 +62,6 @@ class Settings:
     hide_empty: bool = True
     fbneo_reference: str = ""
     mame_reference: str = ""
-    theme: str = "automatic"
 
 
 class Store:

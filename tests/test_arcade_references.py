@@ -68,11 +68,11 @@ class ArcadeReferenceTests(unittest.TestCase):
     def test_cleans_resolved_titles_without_merging_records_or_changing_reference(self):
         games = [
             Game("arcade", Path(f"/synthetic/{filename}"), "")
-            for filename in ("One.ZIP", "two.7z", "three.zip", "empty.zip", "Raw (Tag).zip")
+            for filename in ("One.ZIP", "two.7z", "three.zip", "empty.zip", "Raw_Tag (Tag).zip")
         ]
         source = (
-            "one\tA (World [Rev A]) Zebra! [Set 1]\n"
-            "two\tA  Zebra! (Disc 2)\n"
+            "one\tA_ (World [Rev A]) Zebra! [Set 1]\n"
+            "two\tA  _ Zebra! (Disc 2)\n"
             "three\tA Alpha: Run? [! (v2)]\n"
             "empty\t[Only tags] (Clone)\n"
         )
@@ -84,12 +84,12 @@ class ArcadeReferenceTests(unittest.TestCase):
                     {"fbneo": reference, "mame": reference},
                 )
                 self.assertEqual([game.name for game in resolved], [
-                    "A Alpha: Run?", "A Zebra!", "A Zebra!", "empty", "Raw (Tag)",
+                    "A & Zebra!", "A & Zebra!", "A Alpha: Run?", "empty", "Raw & Tag (Tag)",
                 ])
-                self.assertEqual([game.path for game in resolved if game.name == "A Zebra!"],
+                self.assertEqual([game.path for game in resolved if game.name == "A & Zebra!"],
                                  [games[0].path, games[1].path])
-                self.assertIn("one\tA (World [Rev A]) Zebra! [Set 1]", reference_text(reference))
-                self.assertEqual(reference.names["two"], "A  Zebra! (Disc 2)")
+                self.assertIn("one\tA_ (World [Rev A]) Zebra! [Set 1]", reference_text(reference))
+                self.assertEqual(reference.names["two"], "A  _ Zebra! (Disc 2)")
 
     def test_official_sources_and_large_reference(self):
         xml = b'<mame build="demo"><machine name="a"><description>Game &amp; Title</description></machine><machine name="bios" isbios="yes"><description>Skip</description></machine></mame>'

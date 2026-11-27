@@ -7,7 +7,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from .config import Settings, atomic_write
-from .library import ARCADE, SYSTEMS, Game, normalize_name
+from .library import ARCADE, SYSTEMS, Game, display_name, normalize_name
 from .retroarch import Core, game_core
 
 KINDS = {"fbneo": "FinalBurn Neo", "mame": "MAME"}
@@ -138,7 +138,7 @@ def resolve_arcade_names(
         if game.system in ARCADE:
             basename = game.path.stem
             description = lookups.get(game.system, {}).get(basename.casefold(), "")
-            name = normalize_name(description, preserve_disc=False) or basename
+            name = normalize_name(description, preserve_disc=False) or display_name(game.path, arcade=True)
             if name != game.name:
                 game = replace(game, name=name)
         resolved.append(game)

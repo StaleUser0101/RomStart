@@ -7,7 +7,6 @@
   playlists and disc image components.
 - Add XDG persistence, General settings, and native RetroArch launch using
   installed compatible cores.
-- Follow the active Omarchy palette with a terminal palette fallback.
 - Add per-system default core settings, friendly libretro core names, and
   verified native core package lookup with explicit confirmation.
 - Preserve the library selection on return from RetroArch and guide users to
@@ -22,6 +21,9 @@
 - Render visible game rows on demand, with mouse selection, double-click
   launching, and clickable favorites.
 - Keep Recently Played in reverse play order and serialize read-only rescans.
-- Add Appearance settings with automatic Omarchy colors, terminal ANSI colors,
-  and six attributed presets. Preview selections immediately and save or discard
-  them with the shared Settings actions.
+- Show library totals, separate navigation sections, cross-system game columns,
+  and selected-game details. Improve focus, search, and shortcut visibility.
+- Refine General, Systems & Cores, and Arcade controls for narrow, light, and
+  dark terminals.
+- Follow Omarchy colors live with terminal ANSI fallback. Retire manual
+  palettes and migrate existing preferences on Settings save.

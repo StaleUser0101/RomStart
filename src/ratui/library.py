@@ -58,15 +58,20 @@ class ScanResult:
     root_available: bool = True
 
 
+def _normalize_spacing(name: str) -> str:
+    return " ".join(name.replace("_", " & ").split())
+
+
 def display_name(path: Path, arcade: bool = False) -> str:
-    if arcade:
-        return path.stem
-    return normalize_name(path.stem) or path.name
+    if not arcade and (name := normalize_name(path.stem)):
+        return name
+    fallback = path.stem if arcade else path.name
+    return _normalize_spacing(fallback) if "_" in fallback else fallback
 
 
 def normalize_name(name: str, *, preserve_disc: bool = True) -> str:
     if "(" not in name and "[" not in name:
-        return " ".join(name.split())
+        return _normalize_spacing(name)
 
     # Handle nested tags from the outside so inner disc labels stay inside metadata.
     stack = []
@@ -82,7 +87,7 @@ def normalize_name(name: str, *, preserve_disc: bool = True) -> str:
                     removals.append((start, index + 1))
     for start, end in reversed(removals):
         name = name[:start] + " " + name[end:]
-    return " ".join(name.split())
+    return _normalize_spacing(name)
 
 
 def components(path: Path) -> set[Path]:

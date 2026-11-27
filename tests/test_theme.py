@@ -4,14 +4,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from textual.widgets import Input, Select, TabbedContent
+from textual.widgets import Button, Input, Select, TabbedContent
 
 from ratui.app import RATui
 from ratui.config import Settings, Store
-from ratui.game_list import GameList
-from ratui.library import Game
-from ratui.settings import SettingsDialog
-from ratui.theme import PRESETS, THEME_CHOICES, contrast_ratio, omarchy_theme, terminal_theme
+from ratui.theme import contrast_ratio, omarchy_theme, terminal_theme
 
 DARK = '''mode = "dark"
 background = "#202020"
@@ -69,12 +66,12 @@ class ThemeSourceTests(unittest.TestCase):
         with patch.dict(os.environ, {"COLORFGBG": "0;15"}):
             self.assertEqual(terminal_theme(), "ansi-light")
 
-    def test_preset_roles_have_readable_contrast(self):
-        self.assertEqual(len(THEME_CHOICES), 8)
-        self.assertEqual({name for name, theme in PRESETS.items() if not theme.dark},
-                         {"catppuccin-latte"})
-        for key, theme in PRESETS.items():
-            with self.subTest(theme=key):
+    def test_live_palette_roles_have_readable_contrast(self):
+        path = palette_path(isolated_paths(self))
+        for palette in (DARK, LIGHT):
+            path.write_text(palette)
+            theme = omarchy_theme()
+            with self.subTest(dark=theme.dark):
                 for background in (theme.background, theme.surface):
                     self.assertGreaterEqual(contrast_ratio(theme.foreground, background), 4.5)
                     self.assertGreaterEqual(contrast_ratio(theme.variables["text-muted"], background), 4.5)
@@ -85,7 +82,7 @@ class ThemeSourceTests(unittest.TestCase):
                 )
 
 
-class AppearanceTests(unittest.IsolatedAsyncioTestCase):
+class AutomaticThemeTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.root = isolated_paths(self)
         self.path = palette_path(self.root)
@@ -110,65 +107,71 @@ class AppearanceTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(app.theme, "ansi-dark")
             self.assertTrue(app.current_theme.ansi)
 
-    async def test_preview_cancel_commit_and_restart_with_manual_override(self):
+    async def test_settings_controls_follow_light_and_dark_palettes(self):
         app = RATui(self.store)
-        app.games = [Game("nes", Path("/synthetic/Example.nes"), "Example")]
         async with app.run_test(size=(80, 24)) as pilot:
             await pilot.press("f2")
-            tabs = app.screen.query_one("#settings-tabs", TabbedContent)
-            await pilot.press("right", "right", "right")
-            self.assertEqual(tabs.active, "appearance")
-            select = app.screen.query_one("#appearance-theme", Select)
-            self.assertEqual(select.value, "automatic")
-            select.value = "catppuccin-latte"
-            await pilot.pause()
-            self.assertEqual(app.theme, "ratui-catppuccin-latte")
-            self.assertFalse(app.current_theme.dark)
-            self.assertEqual(self.store.load_settings().theme, "automatic")
-            self.path.write_text(LIGHT)
-            with patch("ratui.app.omarchy_theme", side_effect=AssertionError("manual mode reads Omarchy")):
+            screen = app.screen
+            save = screen.query_one("#save", Button)
+            cancel = screen.query_one("#cancel", Button)
+            field = screen.query_one("#rom_directory", Input)
+            tab = screen.query_one("#--content-tab-general")
+            inactive = screen.query_one("#--content-tab-arcade")
+            self.assertFalse(screen.query_one("#settings-tabs Underline").display)
+            for palette in (DARK, LIGHT):
+                self.path.write_text(palette)
                 app.refresh_palette()
-            self.assertEqual(app.theme, "ratui-catppuccin-latte")
-            await pilot.click("#cancel")
-            self.assertEqual(app.theme, "omarchy")
-            self.assertEqual(app.current_theme.accent, "#333399")
-            self.assertTrue(app.query_one("#games", GameList).has_focus)
+                await pilot.pause()
+                self.assertGreaterEqual(
+                    contrast_ratio(save.styles.color.hex, save.styles.background.hex), 4.5,
+                )
+                self.assertNotEqual(save.styles.background, cancel.styles.background)
+                self.assertEqual(tab.styles.background.hex.lower(), app.current_theme.accent)
+                self.assertNotEqual(tab.styles.background, inactive.styles.background)
+                self.assertGreaterEqual(
+                    contrast_ratio(tab.styles.color.hex, tab.styles.background.hex), 4.5,
+                )
+                field.blur()
+                await pilot.pause()
+                unfocused = field.styles.background_tint
+                field.focus()
+                await pilot.pause()
+                self.assertNotEqual(field.styles.background_tint, unfocused)
 
-            await pilot.press("f2")
-            await pilot.click("#--content-tab-appearance")
-            select = app.screen.query_one("#appearance-theme", Select)
-            select.value = "nord"
+            await pilot.click("#--content-tab-systems-cores")
+            dropdown = screen.query_one("#default-core", Select)
+            self.assertTrue(dropdown.disabled)
+            self.assertIn("dim", str(dropdown.query_one("SelectCurrent").styles.text_style))
+            arrow = dropdown.query_one(".down-arrow")
+            disabled_color = arrow.styles.color
+            dropdown.set_options([("Example core", "core")])
+            dropdown.disabled = False
             await pilot.pause()
-            await pilot.click("#save")
-            self.assertNotIsInstance(app.screen, SettingsDialog)
-            self.assertEqual(self.store.load_settings().theme, "nord")
-            self.assertEqual(app.theme, "ratui-nord")
-            self.assertEqual(self.path.read_text(), LIGHT)
-
-        restarted = RATui(self.store)
-        async with restarted.run_test() as pilot:
-            self.assertEqual(restarted.theme, "ratui-nord")
-            restarted.open_settings("appearance")
-            await pilot.pause()
-            restarted.screen.query_one("#appearance-theme", Select).value = "terminal"
-            await pilot.pause()
-            self.assertEqual(restarted.theme, "ansi-dark")
+            self.assertNotEqual(arrow.styles.color, disabled_color)
+            await pilot.click(dropdown)
+            menu = dropdown.query_one("SelectOverlay")
+            self.assertTrue(menu.display)
+            self.assertEqual(menu.styles.border_top[0], "solid")
             await pilot.press("escape")
-            self.assertEqual(restarted.theme, "ratui-nord")
+            await pilot.click("#--content-tab-arcade")
+            self.assertEqual(screen.query_one("#settings-tabs", TabbedContent).active, "arcade")
+            self.assertGreater(screen.query_one("#fbneo-import", Button).styles.background_tint.a, 0)
 
-    async def test_small_terminal_keeps_appearance_and_save_visible(self):
+    async def test_legacy_manual_theme_is_ignored_and_removed_on_save(self):
+        config = self.store.config / "config.toml"
+        config.write_text(config.read_text() + 'theme = "catppuccin-latte"\n')
         app = RATui(self.store)
         async with app.run_test(size=(48, 14)) as pilot:
+            self.assertEqual(app.theme, "omarchy")
             await pilot.press("f2")
-            await pilot.click("#--content-tab-appearance")
-            select = app.screen.query_one("#appearance-theme", Select)
-            source = app.screen.query_one("#settings")
-            self.assertLessEqual(select.region.right, source.region.right)
-            self.assertLess(app.screen.query_one("#save").region.bottom, 15)
-            self.assertLess(select.region.bottom, app.screen.query_one("#save").region.y)
-            select.value = "catppuccin-latte"
-            await pilot.pause()
-            search = app.query_one("#search", Input)
-            self.assertGreaterEqual(
-                contrast_ratio(search.styles.color.hex, search.styles.background.hex), 4.5,
-            )
+            tabs = app.screen.query_one("#settings-tabs", TabbedContent)
+            self.assertEqual(tabs.tab_count, 3)
+            self.assertEqual(tabs.active, "general")
+            roms = app.screen.query_one("#rom_directory", Input).value
+            await pilot.click("#cancel")
+            self.assertIn("theme =", config.read_text())
+            await pilot.press("f2")
+            self.assertEqual(app.screen.query_one("#rom_directory", Input).value, roms)
+            await pilot.click("#save")
+            self.assertNotIn("theme =", config.read_text())
+            self.assertFalse(self.store.load_settings().scan_on_startup)

@@ -5,7 +5,7 @@ from threading import Thread
 
 from textual import on
 from textual.app import ComposeResult, SuspendNotSupported
-from textual.containers import Horizontal, Vertical
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.message import Message
 from textual.screen import ModalScreen
 from textual.widgets import Button, Checkbox, Label, OptionList, Select, Static
@@ -79,8 +79,8 @@ class SystemsSettings(Vertical):
                        value=self.system is not None and not self.counts.get(self.system))
         with Vertical(id="core-columns"):
             yield SystemList(id="core-systems")
-            with Vertical(id="core-controls"):
-                yield Label("Default core")
+            with VerticalScroll(id="core-controls", can_focus=False):
+                yield Label("Default core", classes="heading")
                 yield Select([], id="default-core", prompt="No compatible core installed", compact=True)
                 yield Static(id="core-note", markup=False)
                 yield Static(id="install-status", markup=False)

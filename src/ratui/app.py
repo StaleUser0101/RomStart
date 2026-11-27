@@ -23,20 +23,25 @@ from .arcade_references import (
     Reference, load_references, managed_path, resolve_arcade_names, write_reference,
 )
 from .config import Settings, Store, atomic_write, read_toml
-from .game_list import GameList
+from .game_list import GameColumns, GameList
 from .game_process import LaunchResult, run_game
 from .launch_dialog import LaunchDialog
 from .library import SYSTEMS, Game, ScanResult, scan
 from .retroarch import Core, game_core, installed_cores
 from .settings import SettingsDialog
 from .system_views import SystemHeading, SystemList, SystemRow, system_label
-from .theme import PRESETS, omarchy_theme, terminal_theme, theme_choice
+from .theme import omarchy_theme, terminal_theme
 
 def application_version() -> str:
     project = read_toml(Path(__file__).resolve().parents[2] / "pyproject.toml").get("project")
     if isinstance(project, dict) and project.get("name") == "ratui":
         return project["version"]
     return version("ratui")
+
+
+class LibraryFooter(Footer):
+    def on_resize(self) -> None:
+        self.set_class(self.size.width < 66, "narrow")
 
 
 class Brand(Static):
@@ -92,24 +97,26 @@ class RATui(App[None]):
         self.core_preferences = self.store.load_core_preferences()
         self.scanning = False
         self.library_root: str | None = None
-        self.theme_preview: str | None = None
         self.library_status = ""
         self.game_status = ""
 
     def compose(self) -> ComposeResult:
         brand = Content.assemble("RATui ", (f"v{application_version()}", ".brand--version"))
-        yield Brand(brand, id="brand", classes="heading")
+        with Horizontal(id="masthead"):
+            yield Brand(brand, id="brand", classes="heading")
+            yield Static(id="library-totals", markup=False)
         with Horizontal(id="library"):
             with Vertical(id="sidebar"):
                 yield Label("Library", classes="heading")
                 yield SystemList(id="systems")
             with Vertical(id="main"):
                 yield SystemHeading(id="title", classes="heading", markup=False)
-                yield Input(placeholder="Search games", id="search")
+                yield Input(placeholder="Search title or filename", id="search", compact=True)
+                yield GameColumns(id="game-columns")
                 yield GameList(id="games")
                 yield Static(id="detail", markup=False)
         yield Static(id="status", markup=False)
-        yield Footer()
+        yield LibraryFooter(compact=True)
 
     def on_mount(self) -> None:
         self.refresh_palette()
@@ -122,8 +129,7 @@ class RATui(App[None]):
             self.update_cores(installed_cores(self.settings))
 
     def refresh_palette(self) -> None:
-        choice = theme_choice(self.theme_preview or self.settings.theme)
-        palette = omarchy_theme() if choice == "automatic" else PRESETS.get(choice)
+        palette = omarchy_theme()
         target = palette.name if palette is not None else terminal_theme()
         changed = palette is not None and self.get_theme(target) != palette
         if changed:
@@ -132,10 +138,6 @@ class RATui(App[None]):
             self.theme = target
         elif changed:
             self.mutate_reactive(RATui.theme)
-
-    def preview_theme(self, choice: str | None) -> None:
-        self.theme_preview = choice
-        self.refresh_palette()
 
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
         if isinstance(self.screen, ModalScreen):
@@ -222,14 +224,22 @@ class RATui(App[None]):
             if counts[key] or not self.settings.hide_empty:
                 self.categories[key] = (system_label(key), counts[key])
         active = self.category if self.category in self.categories else "@all"
+        system_count = len(counts)
+        game_label = "game" if len(self.games) == 1 else "games"
+        system_label_text = "system" if system_count == 1 else "systems"
+        self.query_one("#library-totals", Static).update(
+            f"{len(self.games):,} {game_label}  ·  {system_count:,} {system_label_text}"
+        )
         options = self.query_one("#systems", OptionList)
         count_width = max(5, len(f"{len(self.games):,}"))
         with options.prevent(OptionList.OptionHighlighted):
-            options.set_options(
-                Option(SystemRow(name, f"{count:,}", count_width), id=key)
-                for key, (name, count) in self.categories.items()
-            )
-            options.highlighted = list(self.categories).index(active)
+            rows = []
+            for key, (name, count) in self.categories.items():
+                if len(rows) == 3 and not key.startswith("@"):
+                    rows.extend((None, Option("Systems", disabled=True)))
+                rows.append(Option(SystemRow(name, f"{count:,}", count_width), id=key))
+            options.set_options(rows)
+            options.highlighted = options.get_option_index(active)
             options.scroll_to_highlight()
         self.show_games(preferred, active, keep_scroll=preferred is not None)
 
@@ -259,6 +269,9 @@ class RATui(App[None]):
         if self.visible_games:
             index = (next((i for i, game in enumerate(self.visible_games) if game.key == preferred), 0)
                      if preferred else 0)
+        show_systems = category.startswith("@")
+        options.show_systems = show_systems
+        self.query_one("#game-columns", GameColumns).show_systems = show_systems
         options.set_games(self.visible_games, self.favorites, index, options.scroll_y if keep_scroll else 0)
         self.show_detail()
 
@@ -274,7 +287,10 @@ class RATui(App[None]):
                 name = "Configured core unavailable"
             else:
                 name = "No compatible core"
-            detail = f"{game.path.name}  ·  {name}"
+            detail = Content.assemble(
+                (game.name, "bold"), f"  ·  {system_label(game.system)}\n",
+                f"Core  {name}\nROM   {game.path.name}",
+            )
         self.query_one("#detail", Static).update(detail)
 
     @on(OptionList.OptionHighlighted, "#systems")
@@ -419,7 +435,7 @@ class RATui(App[None]):
         self.push_screen(SettingsDialog(
             self.settings, Counter(game.system for game in self.games), self.cores,
             self.core_preferences, self.store.config, self.references, initial=initial, system=system,
-        ), lambda _: self.preview_theme(None))
+        ))
 
     def open_core_settings(self, system: str | None = None) -> None:
         self.open_settings("systems-cores", system)
@@ -446,8 +462,7 @@ class RATui(App[None]):
                 if preferences != self.core_preferences:
                     self.store.save_core_preferences(preferences)
                     undo.callback(self.store.save_core_preferences, self.core_preferences)
-                if settings != self.settings:
-                    self.store.save_settings(settings)
+                self.store.save_settings(settings)
                 undo.pop_all()
         except OSError as error:
             return f"Could not save settings: {error}"

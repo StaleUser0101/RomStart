@@ -88,17 +88,18 @@ the filesystem, terminal, and host load. An unresponsive network mount can
 delay the background scan until the operating system returns.
 
 
-## Appearance review
+## Library and Settings visual review
 
-1. Run `PYTHONPATH=src python -m ratui` and open **F2 → Appearance**. Preview
-   **Catppuccin Latte** and a dark preset, then switch among Settings tabs while
-   previewing. Check the library highlights, input fields, dropdowns,
-   reference editor, and modal dialogs.
-2. Cancel the preview and confirm the saved theme returns. Select a preset
-   again, save, and restart RATui to check persistence.
-3. Select **Terminal Default** and compare it with **Automatic (Omarchy)**.
-   While Automatic is selected, switch the palette using Omarchy and confirm
-   that RATui refreshes. Verify the same palette changes leave a manual
-   selection in effect.
-4. Resize the terminal to 48×14 and verify the Appearance selector and
-   bottom actions remain reachable.
+1. Run `PYTHONPATH=src python -m ratui`. Check the totals in the header and the
+   sidebar’s Library and Systems sections. Switch among All Games, Favorites,
+   Recently Played, and an individual system. Check the right-aligned System
+   column in the first three views and the selected game’s details in each.
+2. Use **/** to search, **Esc** to clear it, and **F** or the space left of a
+   title to toggle favorites. Only favorited rows show a star. Press **Enter**
+   with the game list focused to launch.
+3. Open **F2**. Check the General, Systems & Cores, and Arcade tabs. Try
+   keyboard and mouse navigation, and confirm that Save, Cancel, focused
+   controls, and disabled controls are visually distinct.
+4. Resize to 48×14 and verify the Settings actions remain reachable. While
+   RATui is open, switch between a light and a dark Omarchy palette and check
+   the library and Settings. On a terminal without Omarchy, check ANSI colors.

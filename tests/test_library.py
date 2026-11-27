@@ -12,17 +12,19 @@ class LibraryTests(unittest.TestCase):
             "[Beta].nes": "[Beta].nes",
             "One (Disc 1 of 2) [Europe].cue": "One (Disc 1 of 2)",
             "One (Tag (Disc 2)).cue": "One",
+            "Star_ Lab __Quest (Rev_A) [!_!] (Disc 2).CHD": "Star & Lab & & Quest (Disc 2)",
+            "_Quest_.nes": "& Quest &",
         }
         for filename, expected in cases.items():
             with self.subTest(filename=filename):
                 self.assertEqual(display_name(Path(filename)), expected)
-        self.assertEqual(display_name(Path("a_set [tag].zip"), arcade=True), "a_set [tag]")
+        self.assertEqual(display_name(Path("a_set [tag].zip"), arcade=True), "a & set [tag]")
 
     def test_scan_nested_multidisc_and_components(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             files = {
-                "psx/Series/Alpha.m3u": "#EXTM3U\nPart A.cue\nPart B.chd\n",
+                "psx/Series/Alpha_Quest.m3u": "#EXTM3U\nPart A.cue\nPart B.chd\n",
                 "psx/Series/Part A.cue": 'FILE "track one.bin" BINARY\n',
                 "psx/Series/track one.bin": "",
                 "psx/Series/Part B.chd": "",
@@ -31,6 +33,8 @@ class LibraryTests(unittest.TestCase):
                 "psx/Series/Gamma.img": "",
                 "psx/Series/Notes.txt": "",
                 "nes/Nested/Zeta.NES": "",
+                "nes/Nested/Zeta_A.NES": "",
+                "nes/Nested/Zeta B.NES": "",
                 "unknown/Fake.nes": "",
                 "fbneo/arc_set.zip": "",
             }
@@ -42,7 +46,7 @@ class LibraryTests(unittest.TestCase):
             self.assertEqual(result.inaccessible, 0)
             self.assertEqual(
                 [game.name for game in result.games],
-                ["Alpha", "arc_set", "Beta (Disc 3)", "Gamma", "Zeta"],
+                ["Alpha & Quest", "arc & set", "Beta (Disc 3)", "Gamma", "Zeta", "Zeta & A", "Zeta B"],
             )
             self.assertEqual(scan(root / "missing").inaccessible, 1)
 
