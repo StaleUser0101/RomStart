@@ -169,10 +169,27 @@ Local reference copies are stored under
 and upgrades. Imports and edits work offline after downloading the source.
 See [third-party notices](THIRD_PARTY.md) for upstream terms.
 
+## Appearance
+
+Open **F2 → Appearance** and select a theme to preview it immediately.
+**Save** keeps the selection for the next launch. **Cancel** or **Esc**
+restores the saved choice.
+
+- **Automatic (Omarchy)** follows the active Omarchy colors and picks up
+  changes while RATui is open. If the palette is missing or unreadable,
+  RATui uses terminal ANSI colors.
+- **Terminal Default** uses the terminal’s ANSI palette independently of
+  Omarchy.
+- **Tokyo Night**, **Catppuccin Mocha**, **Gruvbox Dark**, **Nord**,
+  **Everforest**, and **Catppuccin Latte** use built-in palettes. Latte is
+  a light theme. See [third-party notices](THIRD_PARTY.md) for sources.
+
+Theme settings apply inside RATui. Omarchy and terminal configuration
+files remain untouched.
+
 ## Milestone scope
 
-Manual color themes are planned for a later milestone. Disc
-handling recognizes M3U, CUE, GDI, CCD, MDS, and TOC references. ES-DE
+Disc handling recognizes M3U, CUE, GDI, CCD, MDS, and TOC references. ES-DE
 standalone launch commands and custom system definitions are outside the
 prototype.
 

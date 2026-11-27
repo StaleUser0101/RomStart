@@ -13,7 +13,7 @@ from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.message import Message
 from textual.screen import ModalScreen
-from textual.widgets import Button, Checkbox, Input, Label, OptionList, Static, TabbedContent, TabPane, Tabs
+from textual.widgets import Button, Checkbox, Input, Label, OptionList, Select, Static, TabbedContent, TabPane, Tabs
 from textual.widgets.option_list import Option
 
 from .arcade_references import KINDS, Reference
@@ -21,6 +21,7 @@ from .arcade_settings import ArcadeSettings
 from .config import Settings
 from .core_settings import SystemsSettings
 from .retroarch import Core, installed_cores
+from .theme import THEME_CHOICES, theme_choice
 
 PATH_FIELDS = {
     "rom_directory": "ROM directory",
@@ -197,6 +198,13 @@ class SettingsDialog(ModalScreen[None]):
                     yield self.systems
                 with TabPane("Arcade", id="arcade"), VerticalScroll(id="arcade-scroll"):
                     yield self.arcade
+                with TabPane("Appearance", id="appearance"), VerticalScroll(id="appearance-settings"):
+                    yield Label("Theme", classes="heading")
+                    yield Select(
+                        [(label, key) for key, label in THEME_CHOICES.items()],
+                        value=theme_choice(self.settings.theme), allow_blank=False,
+                        compact=True, id="appearance-theme",
+                    )
             yield Static(id="settings-error", markup=False)
             with Horizontal(classes="settings-actions"):
                 yield Button("Save", variant="primary", id="save", compact=True)
@@ -219,6 +227,11 @@ class SettingsDialog(ModalScreen[None]):
             self.systems.settings = replace(self.settings, core_directory=directory)
             self.systems.cores = installed_cores(self.systems.settings)
             self.systems.populate_cores()
+
+    @on(Select.Changed, "#appearance-theme")
+    def preview_theme(self, event: Select.Changed) -> None:
+        if isinstance(event.value, str):
+            self.app.preview_theme(event.value)
 
     @on(Button.Pressed, ".path-controls Button")
     def browse(self, event: Button.Pressed) -> None:
@@ -254,7 +267,8 @@ class SettingsDialog(ModalScreen[None]):
         reference_settings = {f"{kind}_reference": path for kind, path in reference_paths.items()}
         changes = {kind: reference for kind, reference in self.arcade.changes.items()
                    if not reference_paths[kind]}
-        settings = replace(self.settings, **paths, **flags, **reference_settings)
+        theme = self.query_one("#appearance-theme", Select).value
+        settings = replace(self.settings, **paths, **flags, **reference_settings, theme=theme)
         message = self.app.save_settings(settings, self.systems.preferences, changes)
         if message:
             self.query_one("#settings-error", Static).update(message)

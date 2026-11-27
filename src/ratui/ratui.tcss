@@ -53,7 +53,7 @@ SettingsDialog, PathBrowser, InstallConfirmation { align: center middle; }
 .path-controls Button, .settings-actions Button { min-width: 8; height: 1; }
 SettingsDialog.wide-paths .path-setting { layout: horizontal; }
 SettingsDialog.wide-paths .path-label { width: 26; }
-#settings-error, #browse-status { height: auto; color: $error; }
+#settings-error, #browse-status { height: auto; color: $text-error; }
 .settings-actions { height: 1; align-horizontal: right; }
 
 #core-controls { height: auto; }
@@ -111,7 +111,7 @@ ReferenceEditor, ReferenceEntry, ConfirmReference { align: center middle; }
 #reference-editor { width: 96%; max-width: 108; height: 100%; max-height: 34; }
 .reference-dialog { width: 56; height: auto; }
 #reference-rows { height: 1fr; }
-#entry-error { height: auto; color: $error; }
+#entry-error { height: auto; color: $text-error; }
 
 .reference-tools { height: auto; }
 SettingsDialog.wide-reference-tools .reference-tools { layout: horizontal; }
@@ -123,4 +123,17 @@ GameList:focus > .game-list--highlighted {
     background: $primary 25%;
     color: $foreground;
     text-style: bold;
+}
+
+#appearance-settings { height: 1fr; }
+#appearance-theme { max-width: 42; }
+#settings-tabs Tab { color: $text-muted; padding: 0; margin-right: 1; }
+SettingsDialog.wide-paths #settings-tabs Tab { padding: 0 1; margin-right: 0; }
+#settings-tabs Tab.-active, #settings-tabs Tab:hover { color: $foreground; }
+#settings-tabs Tabs:focus Tab.-active { color: $block-cursor-foreground; }
+Input > .input--placeholder { color: $text-muted; }
+OptionList:ansi > .option-list--option-highlighted,
+GameList:ansi > .game-list--highlighted {
+    background: $block-cursor-background;
+    color: $block-cursor-foreground;
 }

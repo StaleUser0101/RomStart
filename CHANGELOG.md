@@ -22,3 +22,6 @@
 - Render visible game rows on demand, with mouse selection, double-click
   launching, and clickable favorites.
 - Keep Recently Played in reverse play order and serialize read-only rescans.
+- Add Appearance settings with automatic Omarchy colors, terminal ANSI colors,
+  and six attributed presets. Preview selections immediately and save or discard
+  them with the shared Settings actions.

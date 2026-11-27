@@ -39,6 +39,8 @@
 
 ## Library review
 
+The user confirmed successful completion of all Milestone 4 manual library checks.
+
 1. Run `PYTHONPATH=src python -m ratui`. Open a populated system and search
    for part of a cleaned name or original ROM basename. Try an unmatched
    term, then press **Esc**.
@@ -84,3 +86,19 @@ The baseline basename query searched display names only. The first title
 query in Milestone 4 also builds the cached search terms. Timing varies with
 the filesystem, terminal, and host load. An unresponsive network mount can
 delay the background scan until the operating system returns.
+
+
+## Appearance review
+
+1. Run `PYTHONPATH=src python -m ratui` and open **F2 → Appearance**. Preview
+   **Catppuccin Latte** and a dark preset, then switch among Settings tabs while
+   previewing. Check the library highlights, input fields, dropdowns,
+   reference editor, and modal dialogs.
+2. Cancel the preview and confirm the saved theme returns. Select a preset
+   again, save, and restart RATui to check persistence.
+3. Select **Terminal Default** and compare it with **Automatic (Omarchy)**.
+   While Automatic is selected, switch the palette using Omarchy and confirm
+   that RATui refreshes. Verify the same palette changes leave a manual
+   selection in effect.
+4. Resize the terminal to 48×14 and verify the Appearance selector and
+   bottom actions remain reachable.

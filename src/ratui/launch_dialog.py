@@ -29,7 +29,7 @@ class LaunchDialog(ModalScreen[bool]):
             yield Label("RetroArch launch failed", classes="heading")
             yield Static(summary, markup=False)
             with VerticalScroll(id="launch-diagnostics", classes="hidden"):
-                yield Static(Text.from_ansi(details), markup=False)
+                yield Static(Text.from_ansi(details).plain, markup=False)
             with Horizontal(classes="dialog-buttons"):
                 if self.result.configure_core:
                     yield Button("Configure Core", id="configure-launch-core")

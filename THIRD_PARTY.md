@@ -64,3 +64,18 @@ terms and do not grant redistribution rights.
 
 Project source archives and wheels contain the converter code and empty
 templates. The project license covers RATui’s own code.
+
+
+## Appearance palettes
+
+RATui uses selected upstream color values and assigns them to its own UI
+roles. These palettes are MIT or MIT/X11 licensed. The MIT permission and
+warranty notice above also applies to the following copyrights.
+
+| Preset | Attribution | Upstream palette and terms |
+| --- | --- | --- |
+| Tokyo Night | Copyright (c) 2018-present Enkia | [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme/blob/master/themes/tokyo-night-color-theme.json), [MIT](https://github.com/tokyo-night/tokyo-night-vscode-theme/blob/master/LICENSE.txt) |
+| Catppuccin Mocha and Latte | Copyright (c) 2021 Catppuccin | [Catppuccin palettes](https://github.com/catppuccin/palette), [MIT](https://github.com/catppuccin/palette/blob/main/LICENSE) |
+| Gruvbox Dark | Pavel Pertsev (morhetz) and Gruvbox contributors | [Gruvbox Dark Medium](https://github.com/morhetz/gruvbox/blob/master/colors/gruvbox.vim), [MIT/X11](https://github.com/morhetz/gruvbox#license) |
+| Nord | Copyright (c) 2016-present Sven Greb | [Nord](https://github.com/nordtheme/nord/blob/develop/src/nord.styl), [MIT](https://github.com/nordtheme/nord/blob/develop/license) |
+| Everforest | Copyright (c) 2019 sainnhe | [Everforest Dark Medium](https://github.com/sainnhe/everforest/blob/master/palette.md), [MIT](https://github.com/sainnhe/everforest/blob/master/LICENSE) |

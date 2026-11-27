@@ -30,7 +30,7 @@ from .library import SYSTEMS, Game, ScanResult, scan
 from .retroarch import Core, game_core, installed_cores
 from .settings import SettingsDialog
 from .system_views import SystemHeading, SystemList, SystemRow, system_label
-from .theme import omarchy_theme
+from .theme import PRESETS, omarchy_theme, terminal_theme, theme_choice
 
 def application_version() -> str:
     project = read_toml(Path(__file__).resolve().parents[2] / "pyproject.toml").get("project")
@@ -92,7 +92,7 @@ class RATui(App[None]):
         self.core_preferences = self.store.load_core_preferences()
         self.scanning = False
         self.library_root: str | None = None
-        self.palette = None
+        self.theme_preview: str | None = None
         self.library_status = ""
         self.game_status = ""
 
@@ -122,16 +122,20 @@ class RATui(App[None]):
             self.update_cores(installed_cores(self.settings))
 
     def refresh_palette(self) -> None:
-        palette = omarchy_theme()
-        if palette != self.palette or self.theme == "textual-dark":
-            self.palette = palette
-            if palette is not None:
-                self.register_theme(palette)
-            target = palette.name if palette else "ansi-dark"
-            # Reapply variables when the palette changes under the same name.
-            if self.theme == target and palette is not None:
-                self.theme = "ansi-dark"
+        choice = theme_choice(self.theme_preview or self.settings.theme)
+        palette = omarchy_theme() if choice == "automatic" else PRESETS.get(choice)
+        target = palette.name if palette is not None else terminal_theme()
+        changed = palette is not None and self.get_theme(target) != palette
+        if changed:
+            self.register_theme(palette)
+        if self.theme != target:
             self.theme = target
+        elif changed:
+            self.mutate_reactive(RATui.theme)
+
+    def preview_theme(self, choice: str | None) -> None:
+        self.theme_preview = choice
+        self.refresh_palette()
 
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
         if isinstance(self.screen, ModalScreen):
@@ -415,7 +419,7 @@ class RATui(App[None]):
         self.push_screen(SettingsDialog(
             self.settings, Counter(game.system for game in self.games), self.cores,
             self.core_preferences, self.store.config, self.references, initial=initial, system=system,
-        ))
+        ), lambda _: self.preview_theme(None))
 
     def open_core_settings(self, system: str | None = None) -> None:
         self.open_settings("systems-cores", system)
