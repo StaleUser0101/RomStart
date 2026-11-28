@@ -89,8 +89,12 @@ class ArcadeInterfaceTests(unittest.IsolatedAsyncioTestCase):
             app.screen.query_one("#entry-name", Input).value = "Duplicate"
             await pilot.click("#apply-entry")
             self.assertIn("already exists", str(app.screen.query_one("#entry-error", Static).content))
-            app.screen.query_one("#entry-key", Input).value = "added"
-            await pilot.click("#apply-entry")
+            key_field = app.screen.query_one("#entry-key", Input)
+            key_field.value = "added"
+            # Submit from the field while the previous Apply click is still settling.
+            key_field.focus()
+            await pilot.press("enter")
+            self.assertIsInstance(app.screen, ReferenceEditor)
             await pilot.click("#reference-delete")
             self.assertIsInstance(app.screen, ConfirmReference)
             await pilot.click("#reference-decline")

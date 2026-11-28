@@ -24,7 +24,7 @@ Brand > .brand--version { color: $text-muted; }
     min-width: 18;
     max-width: 36;
     padding: 0 1;
-    border-right: solid $foreground 22%;
+    border-right: solid $divider;
 }
 #main { width: 1fr; }
 #title, #game-columns, #games { margin: 0 1; }
@@ -32,17 +32,18 @@ Brand > .brand--version { color: $text-muted; }
 OptionList > .option-list--option-highlighted { background: $panel; text-style: bold; }
 OptionList:focus > .option-list--option-highlighted {
     background: $block-cursor-background;
-    color: $block-cursor-foreground;
-    text-style: bold reverse;
+    color: $focused-row-foreground;
+    text-style: $focused-row-style;
 }
 #systems > .option-list--option-disabled { color: $text-muted; text-style: bold; }
-#systems > .option-list--separator { color: $foreground 25%; }
+#systems > .option-list--separator { color: $list-separator; }
 #title { text-wrap: nowrap; text-overflow: ellipsis; }
 #search { height: 1; margin: 1 1 0 1; }
 #game-columns { height: 1; padding-right: 1; color: $text-muted; text-style: bold; }
 #detail, #status { color: $text-muted; text-overflow: ellipsis; text-wrap: nowrap; }
-#detail { height: 4; padding: 0 1; border-top: solid $foreground 22%; }
+#detail { height: 4; padding: 0 1; border-top: solid $divider; }
 #status { height: 1; padding: 0 1; }
+#status.warning { color: $text-warning; }
 Footer { padding: 0 1; background: $surface; }
 LibraryFooter.narrow FooterKey.-command-palette { display: none; }
 Button { margin-left: 1; }
@@ -52,7 +53,7 @@ SettingsDialog, PathBrowser, InstallConfirmation { align: center middle; }
     max-width: 100%;
     max-height: 100%;
     background: $surface;
-    border: solid $accent;
+    border: solid $dialog-border;
     padding: 0 1;
 }
 #settings { width: 96%; max-width: 100; height: 100%; max-height: 22; }
@@ -70,17 +71,17 @@ SettingsDialog, PathBrowser, InstallConfirmation { align: center middle; }
 SettingsDialog.wide-paths .path-setting { layout: horizontal; }
 SettingsDialog.wide-paths .path-label { width: 26; }
 Input, Select > SelectCurrent, Button.-style-default {
-    background: $background;
-    background-tint: $foreground 19%;
+    background: $control-background;
+    background-tint: $control-tint;
     color: $foreground;
 }
 Input, Select.-textual-compact > SelectCurrent { padding: 0 1; }
 Input:hover, Select:hover > SelectCurrent, Button.-style-default:hover {
-    background: $background;
-    background-tint: $foreground 26%;
+    background: $control-background;
+    background-tint: $control-hover-tint;
 }
 Input:focus, Select:focus > SelectCurrent, Button.-style-default:focus {
-    background-tint: $foreground 32%;
+    background-tint: $control-focus-tint;
     text-style: underline;
 }
 Button.-style-default { text-style: bold; }
@@ -92,8 +93,8 @@ Button.-style-default.-primary, Button.-style-default.-primary:hover {
 }
 Button.-style-default.-primary:hover { text-style: bold underline; }
 Input:disabled, Select:disabled > SelectCurrent, Button.-style-default:disabled {
-    background: $background;
-    background-tint: $foreground 7%;
+    background: $control-background;
+    background-tint: $control-disabled-tint;
     color: $text-muted;
     text-style: dim;
 }
@@ -103,13 +104,13 @@ Select:disabled SelectCurrent .arrow, Select:disabled SelectCurrent Static#label
     text-style: dim;
 }
 Select > SelectOverlay, Select > SelectOverlay:focus {
-    background: $background;
-    background-tint: $foreground 14%;
-    border: solid $foreground 45%;
+    background: $control-background;
+    background-tint: $dropdown-tint;
+    border: solid $dropdown-border;
     color: $foreground;
 }
 Checkbox > .toggle--button {
-    background: $foreground 22%;
+    background: $checkbox-background;
     color: $foreground;
 }
 Checkbox.-on > .toggle--button {
@@ -126,28 +127,6 @@ Checkbox:disabled > .toggle--button, Checkbox:disabled > .toggle--label {
     background: transparent;
     color: $text-muted;
     text-style: dim;
-}
-
-Input:ansi, Select:ansi > SelectCurrent, Button:ansi.-style-default {
-    background: $ansi-background;
-    color: $ansi-foreground;
-    text-style: underline;
-}
-Button:ansi.-style-default.-primary, Button:ansi.-style-default.-primary:hover,
-Input:ansi:focus, Select:ansi:focus > SelectCurrent, Button:ansi.-style-default:focus,
-Checkbox:ansi.-on > .toggle--button {
-    background: $block-cursor-background;
-    color: $block-cursor-foreground;
-}
-Input:ansi:disabled, Select:ansi:disabled > SelectCurrent, Button:ansi.-style-default:disabled {
-    background: $ansi-background;
-    color: $ansi-foreground;
-    text-style: dim;
-}
-Select:ansi > SelectOverlay, Select:ansi > SelectOverlay:focus {
-    background: $ansi-background;
-    color: $ansi-foreground;
-    border: solid $ansi-foreground;
 }
 
 #settings .heading { margin-bottom: 1; }
@@ -176,9 +155,10 @@ LaunchDialog { align: center middle; }
     height: auto;
     max-height: 100%;
     background: $surface;
-    border: solid $accent;
+    border: solid $dialog-border;
     padding: 0 1;
 }
+#launch-dialog > .heading { color: $text-error; }
 #launch-diagnostics { height: 12; max-height: 45%; }
 #launch-diagnostics.hidden { display: none; }
 #launch-dialog .dialog-buttons Button { min-width: 6; }
@@ -196,7 +176,7 @@ ReferenceEditor, ReferenceEntry, ConfirmReference { align: center middle; }
     max-width: 100%;
     max-height: 100%;
     background: $surface;
-    border: solid $accent;
+    border: solid $dialog-border;
     padding: 0 1;
 }
 #reference-editor { width: 96%; max-width: 108; height: 100%; max-height: 34; }
@@ -212,8 +192,8 @@ SettingsDialog.wide-reference-tools .reference-tools .reference-actions { width:
 GameList > .game-list--highlighted { background: $panel; text-style: bold; }
 GameList:focus > .game-list--highlighted {
     background: $block-cursor-background;
-    color: $block-cursor-foreground;
-    text-style: bold reverse;
+    color: $focused-row-foreground;
+    text-style: $focused-row-style;
 }
 
 #settings-tabs Underline { display: none; }
@@ -226,13 +206,4 @@ SettingsDialog.wide-paths #settings-tabs Tab { padding: 0 1; margin-right: 0; }
     text-style: bold;
 }
 #settings-tabs Tabs:focus Tab.-active { text-style: bold underline; }
-#settings-tabs Tab:ansi.-active {
-    background: $block-cursor-background;
-    color: $block-cursor-foreground;
-}
 Input > .input--placeholder { color: $text-muted; }
-OptionList:ansi > .option-list--option-highlighted,
-GameList:ansi > .game-list--highlighted {
-    background: $block-cursor-background;
-    color: $block-cursor-foreground;
-}

@@ -1,2 +1,5 @@
 include TESTING.md
 include scripts/generate_arcade_references.py
+
+include assets/branding/romstart.png
+graft assets/linux

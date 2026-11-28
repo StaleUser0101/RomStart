@@ -8,7 +8,7 @@ from textual.widgets import Button, Input, Select, TabbedContent
 
 from romstart.app import RomStart
 from romstart.config import Settings, Store
-from romstart.theme import contrast_ratio, omarchy_theme, terminal_theme
+from romstart.theme import contrast_ratio, omarchy_theme, romstart_theme
 
 DARK = '''mode = "dark"
 background = "#202020"
@@ -62,9 +62,23 @@ class ThemeSourceTests(unittest.TestCase):
         self.assertEqual(omarchy_theme().accent, "#aaccff")
         legacy.write_text(DARK.replace("#aaccff", "invalid color"))
         self.assertIsNone(omarchy_theme())
-        self.assertEqual(terminal_theme(), "ansi-dark")
-        with patch.dict(os.environ, {"COLORFGBG": "0;15"}):
-            self.assertEqual(terminal_theme(), "ansi-light")
+        state.write_bytes(b"\xff")
+        self.assertIsNone(omarchy_theme())
+
+    def test_romstart_palette_contrast(self):
+        theme = romstart_theme()
+        self.assertEqual(theme.background, "#080F0A")
+        self.assertEqual(theme.panel, "#214D28")
+        self.assertEqual(theme.variables["control-background"], "#17291B")
+        self.assertEqual(theme.variables["divider"], "#286438")
+        for background in (theme.background, theme.surface, theme.panel,
+                           theme.variables["control-background"]):
+            for foreground in (theme.foreground, theme.accent, theme.warning, theme.error):
+                with self.subTest(background=background, foreground=foreground):
+                    self.assertGreaterEqual(contrast_ratio(foreground, background), 4.5)
+
+        for background in (theme.background, theme.surface, theme.variables["control-background"]):
+            self.assertGreaterEqual(contrast_ratio(theme.variables["text-muted"], background), 4.5)
 
     def test_live_palette_roles_have_readable_contrast(self):
         path = palette_path(isolated_paths(self))
@@ -91,7 +105,7 @@ class AutomaticThemeTests(unittest.IsolatedAsyncioTestCase):
         self.store.save_settings(Settings(scan_on_startup=False))
         self.enterContext(patch("romstart.app.installed_cores", return_value={}))
 
-    async def test_automatic_reacts_to_live_replacement_and_terminal_fallback(self):
+    async def test_automatic_reacts_to_live_replacement_fallback_and_recovery(self):
         app = RomStart(self.store)
         async with app.run_test() as pilot:
             self.assertEqual(app.theme, "omarchy")
@@ -102,12 +116,34 @@ class AutomaticThemeTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(app.current_theme.accent, "#333399")
             self.assertEqual(app.query_one("#brand").styles.color.hex.lower(), "#333399")
             self.path.write_text("invalid TOML")
+            await pilot.pause(2.2)
+            self.assertEqual(app.theme, "romstart")
+            self.assertEqual(app.query_one("#brand").styles.color.hex.lower(), "#39ff14")
+            self.path.write_text(DARK)
+            await pilot.pause(2.2)
+            self.assertEqual(app.theme, "omarchy")
+            self.assertEqual(app.query_one("#brand").styles.color.hex.lower(), "#aaccff")
+            self.path.unlink()
             app.refresh_palette()
             await pilot.pause()
-            self.assertEqual(app.theme, "ansi-dark")
-            self.assertTrue(app.current_theme.ansi)
+            self.assertEqual(app.theme, "romstart")
 
-    async def test_settings_controls_follow_light_and_dark_palettes(self):
+    async def test_starts_in_fallback_and_recovers_from_inaccessible_palette(self):
+        with patch.dict(os.environ, {"COLORFGBG": "0;15"}):
+            with patch.object(Path, "read_text", side_effect=PermissionError):
+                app = RomStart(self.store)
+                self.assertEqual(app.theme, "romstart")
+                self.assertFalse(app.current_theme.ansi)
+            async with app.run_test() as pilot:
+                self.assertEqual(app.screen.styles.background.hex.lower(), "#080f0a")
+                app.status("Synthetic library warning", warning=True)
+                status = app.query_one("#status")
+                self.assertEqual(status.styles.color.hex, app.theme_variables["text-warning"])
+                app.refresh_palette()
+                await pilot.pause()
+                self.assertEqual(app.theme, "omarchy")
+
+    async def test_settings_controls_follow_omarchy_and_romstart_palettes(self):
         app = RomStart(self.store)
         async with app.run_test(size=(80, 24)) as pilot:
             await pilot.press("f2")
@@ -118,7 +154,7 @@ class AutomaticThemeTests(unittest.IsolatedAsyncioTestCase):
             tab = screen.query_one("#--content-tab-general")
             inactive = screen.query_one("#--content-tab-arcade")
             self.assertFalse(screen.query_one("#settings-tabs Underline").display)
-            for palette in (DARK, LIGHT):
+            for palette in (DARK, LIGHT, "invalid ["):
                 self.path.write_text(palette)
                 app.refresh_palette()
                 await pilot.pause()
@@ -126,7 +162,7 @@ class AutomaticThemeTests(unittest.IsolatedAsyncioTestCase):
                     contrast_ratio(save.styles.color.hex, save.styles.background.hex), 4.5,
                 )
                 self.assertNotEqual(save.styles.background, cancel.styles.background)
-                self.assertEqual(tab.styles.background.hex.lower(), app.current_theme.accent)
+                self.assertEqual(tab.styles.background.hex.lower(), app.current_theme.accent.lower())
                 self.assertNotEqual(tab.styles.background, inactive.styles.background)
                 self.assertGreaterEqual(
                     contrast_ratio(tab.styles.color.hex, tab.styles.background.hex), 4.5,
@@ -138,6 +174,8 @@ class AutomaticThemeTests(unittest.IsolatedAsyncioTestCase):
                 await pilot.pause()
                 self.assertNotEqual(field.styles.background_tint, unfocused)
 
+            self.assertEqual(field.styles.background.hex.lower(), "#17291b")
+            self.assertEqual(screen.query_one("#settings").styles.border_top[1].hex.lower(), "#286438")
             await pilot.click("#--content-tab-systems-cores")
             dropdown = screen.query_one("#default-core", Select)
             self.assertTrue(dropdown.disabled)
@@ -155,7 +193,11 @@ class AutomaticThemeTests(unittest.IsolatedAsyncioTestCase):
             await pilot.press("escape")
             await pilot.click("#--content-tab-arcade")
             self.assertEqual(screen.query_one("#settings-tabs", TabbedContent).active, "arcade")
-            self.assertGreater(screen.query_one("#fbneo-import", Button).styles.background_tint.a, 0)
+            import_button = screen.query_one("#fbneo-import", Button)
+            self.assertEqual(import_button.styles.background.hex.lower(), "#17291b")
+            self.assertGreaterEqual(
+                contrast_ratio(import_button.styles.color.hex, import_button.styles.background.hex), 4.5,
+            )
 
     async def test_legacy_manual_theme_is_ignored_and_removed_on_save(self):
         config = self.store.config / "config.toml"
@@ -164,6 +206,7 @@ class AutomaticThemeTests(unittest.IsolatedAsyncioTestCase):
         async with app.run_test(size=(48, 14)) as pilot:
             self.assertEqual(app.theme, "omarchy")
             await pilot.press("f2")
+            self.assertNotIn("Theme", {command.title for command in app.get_system_commands(app.screen)})
             tabs = app.screen.query_one("#settings-tabs", TabbedContent)
             self.assertEqual(tabs.tab_count, 3)
             self.assertEqual(tabs.active, "general")

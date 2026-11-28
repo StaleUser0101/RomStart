@@ -9,6 +9,10 @@
   reference imports and editing.
 - Finalize the live Omarchy palette, compact library layout, fixed Settings
   dimensions, and display-title normalization.
+- Use the built-in phosphor-green RomStart theme whenever a valid Omarchy
+  palette is unavailable. Resume the active Omarchy theme automatically.
+- Add the approved RomStart PNG icon and a Linux desktop entry that launches
+  RomStart in the desktop’s terminal.
 
 ## 0.1.0
 

@@ -1,6 +1,5 @@
-"""Read-only detection of the active Omarchy theme."""
+"""RomStart’s built-in palette and read-only Omarchy theme detection."""
 
-import os
 import re
 
 from textual.theme import Theme
@@ -9,12 +8,6 @@ from .config import read_toml, xdg
 
 
 HEX_COLOR = re.compile(r"#[0-9a-fA-F]{6}")
-
-
-def terminal_theme() -> str:
-    # Some terminals export the ANSI index of their background as the last field.
-    background = os.environ.get("COLORFGBG", "").rsplit(";", 1)[-1]
-    return "ansi-light" if background in {"7", "15"} else "ansi-dark"
 
 
 def luminance(color: str) -> float:
@@ -41,6 +34,19 @@ def palette_theme(
         name, primary=accent, accent=accent, background=background, foreground=foreground,
         surface=surface, panel=selection, error=error, dark=dark,
         variables={
+            "control-background": background,
+            "control-tint": f"{foreground} 19%",
+            "control-hover-tint": f"{foreground} 26%",
+            "control-focus-tint": f"{foreground} 32%",
+            "control-disabled-tint": f"{foreground} 7%",
+            "dropdown-tint": f"{foreground} 14%",
+            "dropdown-border": f"{foreground} 45%",
+            "checkbox-background": f"{foreground} 22%",
+            "divider": f"{foreground} 22%",
+            "list-separator": f"{foreground} 25%",
+            "dialog-border": accent,
+            "focused-row-style": "bold reverse",
+            "focused-row-foreground": foreground,
             "accent": accent,
             "primary": accent,
             "text-muted": muted,
@@ -53,6 +59,31 @@ def palette_theme(
             "footer-description-foreground": foreground,
         },
     )
+
+
+def romstart_theme() -> Theme:
+    theme = palette_theme(
+        "romstart", background="#080F0A", foreground="#C7E5C9", accent="#39FF14",
+        surface="#0E1C12", selection="#214D28", muted="#98B49B", error="#FF9292",
+    )
+    theme.warning = "#FFD176"
+    theme.success = theme.accent
+    theme.variables.update({
+        "control-background": "#17291B",
+        "control-tint": "transparent",
+        "control-hover-tint": "#39FF14 7%",
+        "control-focus-tint": "#39FF14 12%",
+        "control-disabled-tint": "#080F0A 60%",
+        "dropdown-tint": "transparent",
+        "dropdown-border": "#286438",
+        "checkbox-background": "#17291B",
+        "divider": "#286438",
+        "list-separator": "#286438",
+        "dialog-border": "#286438",
+        "focused-row-style": "bold",
+        "focused-row-foreground": "#39FF14",
+    })
+    return theme
 
 
 def omarchy_theme() -> Theme | None:

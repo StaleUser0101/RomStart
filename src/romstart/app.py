@@ -1,7 +1,7 @@
 """Textual interface for browsing and launching the library."""
 
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from contextlib import ExitStack
 from dataclasses import dataclass
 from importlib.metadata import version
@@ -10,12 +10,12 @@ from threading import Thread
 
 from rich.text import Text
 from textual import on
-from textual.app import App, ComposeResult
+from textual.app import App, ComposeResult, SystemCommand
 from textual.binding import Binding
 from textual.message import Message
 from textual.containers import Horizontal, Vertical
 from textual.content import Content
-from textual.screen import ModalScreen
+from textual.screen import ModalScreen, Screen
 from textual.widgets import Footer, Input, Label, OptionList, Static
 from textual.widgets.option_list import Option
 
@@ -31,7 +31,7 @@ from .migration import migrate_legacy_profile
 from .retroarch import Core, game_core, installed_cores
 from .settings import SettingsDialog
 from .system_views import SystemHeading, SystemList, SystemRow, system_label
-from .theme import omarchy_theme, terminal_theme
+from .theme import omarchy_theme, romstart_theme
 
 def application_version() -> str:
     project = read_toml(Path(__file__).resolve().parents[2] / "pyproject.toml").get("project")
@@ -84,6 +84,8 @@ class RomStart(App[None]):
 
     def __init__(self, store: Store | None = None) -> None:
         super().__init__()
+        self.register_theme(romstart_theme())
+        self.refresh_palette()
         self.store = store or Store()
         self.settings = self.store.load_settings()
         self.references = load_references(self.settings, self.store.config)
@@ -99,6 +101,7 @@ class RomStart(App[None]):
         self.scanning = False
         self.library_root: str | None = None
         self.library_status = ""
+        self.library_warning = False
         self.game_status = ""
 
     def compose(self) -> ComposeResult:
@@ -120,7 +123,6 @@ class RomStart(App[None]):
         yield LibraryFooter(compact=True)
 
     def on_mount(self) -> None:
-        self.refresh_palette()
         self.set_interval(2, self.refresh_palette)
         self.query_one("#games", GameList).focus()
         self.populate()
@@ -131,7 +133,7 @@ class RomStart(App[None]):
 
     def refresh_palette(self) -> None:
         palette = omarchy_theme()
-        target = palette.name if palette is not None else terminal_theme()
+        target = palette.name if palette is not None else "romstart"
         changed = palette is not None and self.get_theme(target) != palette
         if changed:
             self.register_theme(palette)
@@ -140,6 +142,11 @@ class RomStart(App[None]):
         elif changed:
             self.mutate_reactive(RomStart.theme)
 
+    def get_system_commands(self, screen: Screen) -> Iterable[SystemCommand]:
+        for command in super().get_system_commands(screen):
+            if command.callback != self.action_change_theme:
+                yield command
+
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
         if isinstance(self.screen, ModalScreen):
             return False
@@ -147,15 +154,18 @@ class RomStart(App[None]):
             return False
         return True
 
-    def status(self, message: str) -> None:
+    def status(self, message: str, *, warning: bool = False) -> None:
         self.library_status = message
+        self.library_warning = warning
         self.refresh_status()
 
     def refresh_status(self) -> None:
         status = self.game_status or self.library_status
         if self.game_status and self.scanning:
             status += "  ·  Scanning ROM library…"
-        self.query_one("#status", Static).update(status)
+        status_widget = self.query_one("#status", Static)
+        status_widget.set_class(self.library_warning and not self.game_status, "warning")
+        status_widget.update(status)
 
     def persist(self, filename: str, values: list[str]) -> None:
         try:
@@ -190,7 +200,7 @@ class RomStart(App[None]):
         result = event.result
         if not result.root_available and self.library_root == event.source[0]:
             self.update_cores(event.cores)
-            self.status("ROM library unavailable  ·  showing last scan")
+            self.status("ROM library unavailable  ·  showing last scan", warning=True)
             return
         selected = self.selected
         self.cores = event.cores
@@ -200,12 +210,12 @@ class RomStart(App[None]):
             self.games = resolve_arcade_names(self.games, self.cores, self.core_preferences, self.references)
         self.populate(selected.key if selected else None)
         if not result.root_available:
-            self.status("ROM library unavailable  ·  F5 to retry")
+            self.status("ROM library unavailable  ·  F5 to retry", warning=True)
             return
         message = f"{len(self.games):,} games scanned"
         if result.inaccessible:
             message += f"  ·  {result.inaccessible} location(s) unavailable"
-        self.status(message)
+        self.status(message, warning=bool(result.inaccessible))
 
     @property
     def selected(self) -> Game | None:

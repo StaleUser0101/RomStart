@@ -102,4 +102,9 @@ delay the background scan until the operating system returns.
    controls, and disabled controls are visually distinct.
 4. Resize to 48×14 and verify the Settings actions remain reachable. While
    RomStart is open, switch between a light and a dark Omarchy palette and check
-   the library and Settings. On a terminal without Omarchy, check ANSI colors.
+   the library and Settings. With isolated XDG paths, remove the palette, make
+   it unreadable, or replace it with malformed TOML. Confirm the phosphor-green
+   theme appears and that restoring a valid palette switches back automatically.
+5. Start with isolated XDG paths and no Omarchy palette. Check the library,
+   Settings, dropdowns, and dialogs for consistent colors. Verify selected rows,
+   focused and disabled controls, amber library warnings, and red errors.

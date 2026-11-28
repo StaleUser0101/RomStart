@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=RomStart
+GenericName=Retro Gaming Frontend
+Comment=Lightweight terminal frontend for RetroArch
+Exec=romstart
+Icon=romstart
+Terminal=true
+Type=Application
+Categories=Game;Emulator;
+StartupNotify=false
+Keywords=RetroArch;Emulator;Retro;Gaming;ROM;

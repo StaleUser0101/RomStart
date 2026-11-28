@@ -1,5 +1,7 @@
 # RomStart
 
+<img src="assets/branding/romstart.png" alt="RomStart application icon" width="128" height="128">
+
 **Browse. Select. Play.**
 
 RomStart is a Linux terminal library and launcher for RetroArch. It targets
@@ -34,6 +36,77 @@ diagnostics use the new state directory.
 
 The planned Arch package is `romstart`. The planned GitHub repository is
 `StaleUser0101/RomStart`.
+
+## Test the Linux application menu entry
+
+The desktop entry uses `Exec=romstart` and `Terminal=true`. Omarchy opens
+terminal entries through its default-terminal launcher. Other desktops use
+their own terminal launcher. Run these commands from the project root in a
+POSIX shell.
+
+If RomStart is already installed on the desktop session’s `PATH`, skip the
+temporary executable setup. Otherwise, install into a dedicated environment
+and expose its command through `~/.local/bin`. That directory must be on the
+desktop session’s `PATH`.
+
+```sh
+data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
+test_env="$data_dir/romstart-menu-test"
+mkdir -p "$HOME/.local/bin"
+python -m venv "$test_env"
+"$test_env/bin/python" -m pip install .
+ln -s "$test_env/bin/romstart" "$HOME/.local/bin/romstart"
+```
+
+With uv, use `uv venv "$test_env"` and
+`uv pip install --python "$test_env/bin/python" .` in place of the two Python
+installation commands.
+
+Install the desktop entry and icons only if these destinations are unused or
+contain assets from a previous RomStart menu test. The stable
+`romstart.desktop` ID keeps repeated installs to a single entry.
+
+```sh
+data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
+install -Dm644 assets/linux/applications/romstart.desktop "$data_dir/applications/romstart.desktop"
+icons=assets/linux/icons/hicolor
+for size in 32 48 64 128 256 512; do
+    icon="${size}x${size}/apps/romstart.png"
+    install -Dm644 "$icons/$icon" "$data_dir/icons/hicolor/$icon"
+done
+```
+
+If you installed a previous menu-test icon in hicolor’s `scalable/apps`
+directory, remove that copy so the launcher can select the approved PNG.
+
+Run `command -v romstart` to verify the executable. On Omarchy, open Apps with
+`omarchy-menu summon apps`, search for **RomStart**, and launch it. Verify that
+one entry appears with the approved icon and that it opens RomStart in the
+configured terminal.
+
+The [approved master PNG](assets/branding/romstart.png) is also used in this
+README. For native Arch packaging, install `assets/linux/applications/romstart.desktop`
+to `/usr/share/applications/` and its six PNGs to
+`/usr/share/icons/hicolor/<size>x<size>/apps/`.
+
+To remove the menu test, delete only its desktop entry and icons. If you
+created the dedicated executable and environment, remove those too.
+
+```sh
+data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
+rm -f "$data_dir/applications/romstart.desktop"
+for size in 32 48 64 128 256 512; do
+    rm -f "$data_dir/icons/hicolor/${size}x${size}/apps/romstart.png"
+done
+```
+
+```sh
+test_env="${XDG_DATA_HOME:-$HOME/.local/share}/romstart-menu-test"
+if [ "$(readlink "$HOME/.local/bin/romstart")" = "$test_env/bin/romstart" ]; then
+    rm "$HOME/.local/bin/romstart"
+    rm -r "$test_env"
+fi
+```
 
 ## Browse and play
 
@@ -123,10 +196,6 @@ own BIOS search order. RomStart leaves the ROM and BIOS libraries untouched.
 See the [MAME core’s search path](https://github.com/libretro/mame/blob/master/src/osd/libretro/libretro-internal/retro_init.cpp)
 and the [FinalBurn Neo BIOS documentation](https://docs.libretro.com/library/fbneo/#bios).
 
-RomStart follows Omarchy's active palette from its state directory, with support
-for the older config-directory path. On other systems it uses terminal ANSI
-colors.
-
 ## Arcade Game Names
 
 RomStart ships empty FinalBurn Neo and MAME reference templates. This keeps
@@ -186,10 +255,12 @@ See [third-party notices](THIRD_PARTY.md) for upstream terms.
 
 ## Appearance
 
-RomStart follows the active Omarchy palette and updates while it is open. On
-other systems or when the palette cannot be read, RomStart uses terminal ANSI
-colors. Older manual theme preferences are ignored and removed the next time
-you save Settings. Theme changes apply inside RomStart.
+RomStart follows the active Omarchy palette and updates while it is open. It
+checks Omarchy’s state directory first and supports the older config-directory
+path. If neither path provides a readable, valid palette, RomStart uses its
+built-in phosphor-green theme. It automatically resumes following Omarchy when
+a valid palette becomes available. Older manual theme preferences are ignored
+and removed the next time you save Settings.
 
 ## Milestone scope
 
