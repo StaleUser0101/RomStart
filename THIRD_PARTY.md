@@ -4,8 +4,9 @@
 
 `src/romstart/systems.json` derives folder names, display labels, extensions
 (case-folded), and ordered libretro core identifiers from the official
-[ES-DE Linux system definitions](https://git.es-de.org/application/es-de-frontend/src/branch/master/resources/systems/linux/es_systems.xml).
-The snapshot was retrieved on 2026-11-27 from master. Its source XML SHA256 is
+[ES-DE Linux system definitions](https://git.es-de.org/application/es-de-frontend/src/commit/273f3c207f9c487281232006fd54c95bcf41c592/resources/systems/linux/es_systems.xml).
+The snapshot was retrieved on 2026-11-27 and verified against revision
+`273f3c207f9c487281232006fd54c95bcf41c592`. Its source XML SHA256 is
 `275bcd127fece2e467fd2e24976e05767c5d1308a1509f84d6733eff5abb7f89`.
 RomStart includes entries with direct RetroArch core commands and omits those commands themselves.
 
@@ -62,5 +63,6 @@ terms and do not grant redistribution rights.
   before redistributing a derived list. MAME is a registered trademark of
   Gregory Ember.
 
-Project source archives and wheels contain the converter code and empty
-templates. The project license covers RomStart’s own code.
+The source distribution includes the offline converter. All application
+packages carry both empty templates and omit upstream machine lists. The
+project license covers RomStart’s own code.

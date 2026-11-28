@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY.md"]
-dependencies = ["textual>=8.2.8,<9"]
+dependencies = ["rich>=14.2.0", "textual>=8.2.8,<9"]
 
 [project.scripts]
 romstart = "romstart.app:main"
@@ -20,3 +20,12 @@ Repository = "https://github.com/StaleUser0101/RomStart"
 
 [tool.setuptools.package-data]
 romstart = ["*.json", "*.tcss", "defaults/*.txt"]
+
+[tool.setuptools.data-files]
+"share/applications" = ["assets/linux/applications/romstart.desktop"]
+"share/icons/hicolor/32x32/apps" = ["assets/linux/icons/hicolor/32x32/apps/romstart.png"]
+"share/icons/hicolor/48x48/apps" = ["assets/linux/icons/hicolor/48x48/apps/romstart.png"]
+"share/icons/hicolor/64x64/apps" = ["assets/linux/icons/hicolor/64x64/apps/romstart.png"]
+"share/icons/hicolor/128x128/apps" = ["assets/linux/icons/hicolor/128x128/apps/romstart.png"]
+"share/icons/hicolor/256x256/apps" = ["assets/linux/icons/hicolor/256x256/apps/romstart.png"]
+"share/icons/hicolor/512x512/apps" = ["assets/linux/icons/hicolor/512x512/apps/romstart.png"]

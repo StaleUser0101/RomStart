@@ -7,106 +7,122 @@
 RomStart is a Linux terminal library and launcher for RetroArch. It targets
 Omarchy and CachyOS and uses Python and Textual.
 
-## Run RomStart
+## Screenshots
 
-From the project root with Python 3.11 or newer and Textual installed:
+The screenshots use a synthetic library and sample paths.
+
+![RomStart library with the built-in phosphor-green theme](assets/screenshots/library.png)
+
+![RomStart General Settings](assets/screenshots/settings.png)
+
+## System requirements
+
+- Linux with a terminal. Python 3.11 or newer is required. The Arch package
+  installs its Python dependencies through pacman. The wheel uses an isolated
+  Python environment with pip.
+- A native RetroArch installation, compatible libretro cores, and your own
+  ROM library for gameplay. You can browse the library before installing cores.
+- An XDG-compatible desktop and a configured terminal for application menu
+  launching. The `romstart` command also runs directly in a terminal.
+
+## Install on Arch, Omarchy, or CachyOS
+
+Download `romstart-0.2.0-1-any.pkg.tar.zst` and `SHA256SUMS` from the release
+assets. If you previously installed the menu test, follow the cleanup steps
+below first. On an up-to-date system, run from the download directory:
 
 ```sh
-PYTHONPATH=src python -m romstart
+sha256sum --ignore-missing --check SHA256SUMS
+sudo pacman -U ./romstart-0.2.0-1-any.pkg.tar.zst
 ```
 
-To install in an isolated environment with pip:
+Launch **RomStart** from the application menu, or run `romstart`. On Omarchy,
+`omarchy-menu summon apps` opens the Apps menu. Install or upgrade the package
+with `pacman -U` and remove it with:
 
 ```sh
-python -m venv .venv
-.venv/bin/python -m pip install .
-.venv/bin/romstart
+sudo pacman -R romstart
 ```
 
-Uninstall with `.venv/bin/python -m pip uninstall romstart`. RomStart stores settings
-in `${XDG_CONFIG_HOME:-~/.config}/romstart` and favorites, recent games, and
-selection in `${XDG_DATA_HOME:-~/.local/share}/romstart`.
+Pacman installs the command, Python modules, menu entry, hicolor PNGs, and
+license notices. To build locally, place the matching `romstart-0.2.0.tar.gz`
+source distribution alongside the repository’s `PKGBUILD` and run `makepkg`
+with the build dependencies installed.
 
-On the first launch after upgrading, RomStart copies the former profile’s
-settings, core choices, local arcade references, favorites, history, and
-selection into its XDG directories. A destination directory that already
-exists is skipped. The original profile stays available as a backup, and
-reference files chosen outside that profile stay in place. Launch
-diagnostics use the new state directory.
+## Install on other Linux distributions
 
-The planned Arch package is `romstart`. The planned GitHub repository is
-`StaleUser0101/RomStart`.
-
-## Test the Linux application menu entry
-
-The desktop entry uses `Exec=romstart` and `Terminal=true`. Omarchy opens
-terminal entries through its default-terminal launcher. Other desktops use
-their own terminal launcher. Run these commands from the project root in a
-POSIX shell.
-
-If RomStart is already installed on the desktop session’s `PATH`, skip the
-temporary executable setup. Otherwise, install into a dedicated environment
-and expose its command through `~/.local/bin`. That directory must be on the
-desktop session’s `PATH`.
+Download `romstart-0.2.0-py3-none-any.whl` and `SHA256SUMS`. Run these commands
+in a POSIX shell from the download directory. Use a location where the desktop
+session can find `~/.local/bin` on its `PATH`. If you previously installed the
+menu test, follow the cleanup steps below first.
 
 ```sh
+sha256sum --ignore-missing --check SHA256SUMS
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
-test_env="$data_dir/romstart-menu-test"
+venv_dir="$data_dir/romstart-venv"
+python3 -m venv "$venv_dir"
+"$venv_dir/bin/python" -m pip install --upgrade ./romstart-0.2.0-py3-none-any.whl
 mkdir -p "$HOME/.local/bin"
-python -m venv "$test_env"
-"$test_env/bin/python" -m pip install .
-ln -s "$test_env/bin/romstart" "$HOME/.local/bin/romstart"
+if [ "$(readlink "$HOME/.local/bin/romstart")" != "$venv_dir/bin/romstart" ]; then
+    ln -sT "$venv_dir/bin/romstart" "$HOME/.local/bin/romstart"
+fi
+install -Dm644 "$venv_dir/share/applications/romstart.desktop" \
+    "$data_dir/applications/romstart.desktop"
+for size in 32 48 64 128 256 512; do
+    icon="icons/hicolor/${size}x${size}/apps/romstart.png"
+    install -Dm644 "$venv_dir/share/$icon" "$data_dir/$icon"
+done
+command -v romstart
 ```
 
-With uv, use `uv venv "$test_env"` and
-`uv pip install --python "$test_env/bin/python" .` in place of the two Python
-installation commands.
+Install your distribution’s Python venv support if `python3 -m venv` is
+unavailable. Pip installs the wheel and its Python dependencies inside that
+environment. To upgrade, repeat the installation with the new wheel. The
+same `romstart.desktop` ID keeps one menu entry. Open the menu and select
+**RomStart** to launch it in the configured terminal.
 
-Install the desktop entry and icons only if these destinations are unused or
-contain assets from a previous RomStart menu test. The stable
-`romstart.desktop` ID keeps repeated installs to a single entry.
+### Remove a user-level installation
+
+For the wheel installation, set `venv_dir` to `"$data_dir/romstart-venv"`.
+For the temporary menu test, use `"$data_dir/romstart-menu-test"` as shown
+below. Run this only for the installation you want to remove. The guard
+checks the launcher symlink and virtual environment before removing files.
 
 ```sh
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
-install -Dm644 assets/linux/applications/romstart.desktop "$data_dir/applications/romstart.desktop"
-icons=assets/linux/icons/hicolor
-for size in 32 48 64 128 256 512; do
-    icon="${size}x${size}/apps/romstart.png"
-    install -Dm644 "$icons/$icon" "$data_dir/icons/hicolor/$icon"
-done
-```
+venv_dir="$data_dir/romstart-menu-test"
+launcher="$HOME/.local/bin/romstart"
 
-If you installed a previous menu-test icon in hicolor’s `scalable/apps`
-directory, remove that copy so the launcher can select the approved PNG.
-
-Run `command -v romstart` to verify the executable. On Omarchy, open Apps with
-`omarchy-menu summon apps`, search for **RomStart**, and launch it. Verify that
-one entry appears with the approved icon and that it opens RomStart in the
-configured terminal.
-
-The [approved master PNG](assets/branding/romstart.png) is also used in this
-README. For native Arch packaging, install `assets/linux/applications/romstart.desktop`
-to `/usr/share/applications/` and its six PNGs to
-`/usr/share/icons/hicolor/<size>x<size>/apps/`.
-
-To remove the menu test, delete only its desktop entry and icons. If you
-created the dedicated executable and environment, remove those too.
-
-```sh
-data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
-rm -f "$data_dir/applications/romstart.desktop"
-for size in 32 48 64 128 256 512; do
-    rm -f "$data_dir/icons/hicolor/${size}x${size}/apps/romstart.png"
-done
-```
-
-```sh
-test_env="${XDG_DATA_HOME:-$HOME/.local/share}/romstart-menu-test"
-if [ "$(readlink "$HOME/.local/bin/romstart")" = "$test_env/bin/romstart" ]; then
-    rm "$HOME/.local/bin/romstart"
-    rm -r "$test_env"
+if [ "$(readlink "$launcher")" = "$venv_dir/bin/romstart" ] &&
+   [ -f "$venv_dir/pyvenv.cfg" ] && [ ! -L "$venv_dir" ]; then
+    rm -- "$launcher"
+    rm -f -- "$data_dir/applications/romstart.desktop"
+    for size in 32 48 64 128 256 512; do
+        rm -f -- "$data_dir/icons/hicolor/${size}x${size}/apps/romstart.png"
+    done
+    rm -r -- "$venv_dir"
+else
+    printf '%s\n' 'RomStart launcher or environment differs from the expected installation.'
 fi
 ```
+
+### User data and upgrades
+
+The program is separate from the profile:
+
+- `${XDG_CONFIG_HOME:-~/.config}/romstart` holds settings, core preferences, and
+  editable arcade reference copies.
+- `${XDG_DATA_HOME:-~/.local/share}/romstart` holds favorites, recent games, and
+  the last selection.
+- `${XDG_STATE_HOME:-~/.local/state}/romstart` holds bounded launch logs.
+
+Both installation methods preserve these directories during upgrades and
+removal. On first launch after upgrading from RATui, RomStart copies the former
+profile into the new XDG directories. It keeps the original and skips any
+destination directory that already exists. External references stay in place.
+
+For development from the source tree, run `PYTHONPATH=src python -m romstart`
+with the Python dependencies available.
 
 ## Browse and play
 
@@ -262,15 +278,20 @@ built-in phosphor-green theme. It automatically resumes following Omarchy when
 a valid palette becomes available. Older manual theme preferences are ignored
 and removed the next time you save Settings.
 
-## Milestone scope
+## Known limitations
 
-Disc handling recognizes M3U, CUE, GDI, CCD, MDS, and TOC references. ES-DE
-standalone launch commands and custom system definitions are outside the
-application.
+Disc handling recognizes M3U, CUE, GDI, CCD, MDS, and TOC references. System
+compatibility comes from ES-DE’s Linux catalog. Custom ES-DE definitions and
+standalone emulator commands are outside RomStart’s scope. Installed cores may
+support fewer formats than the system-wide extension list. Controller
+navigation, scraping, ROM auditing, and BIOS management are outside the app.
 
-For distribution, the planned artifacts are Python wheels, source archives,
-and a native Arch package with a SHA256 checksum manifest. See
-[third-party notices](THIRD_PARTY.md) for catalog provenance.
+## License and attribution
+
+RomStart is distributed under the [MIT license](LICENSE). The system catalog
+derives from the ES-DE Linux definitions. The [third-party notices](THIRD_PARTY.md)
+record attribution, source provenance, and terms for the arcade reference
+sources. The official RomStart icon is the approved PNG artwork.
 
 ## Tests
 

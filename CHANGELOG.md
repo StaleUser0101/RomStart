@@ -13,6 +13,8 @@
   palette is unavailable. Resume the active Omarchy theme automatically.
 - Add the approved RomStart PNG icon and a Linux desktop entry that launches
   RomStart in the desktop’s terminal.
+- Package RomStart for Arch Linux and provide a Python wheel with Linux menu
+  assets and an isolated installation workflow.
 
 ## 0.1.0
 
