@@ -2,9 +2,9 @@
 
 - Use the display name RomStart and the tagline “Browse. Select. Play.” The Python package, executable, and future Arch package are `romstart`. The public repository is `StaleUser0101/RomStart`.
 - Keep Python and Textual as the implementation stack. Target native Omarchy first, CachyOS second, and other Linux distributions where practical.
-- Use ES-DE Linux definitions for ROM folders and extensions and filter for RetroArch systems. Record source revisions and licenses when updating bundled data.
+- Keep the bundled catalog focused on ROM folders and extensions with direct RetroArch core entries. Record the catalog’s upstream source, revision, and license in THIRD_PARTY.md when updating bundled data.
 - Treat ROM libraries, RetroArch settings and data, and Omarchy themes as read-only from RomStart. Launch only RetroArch with a subprocess argument list. Obtain explicit approval before any system package installation.
-- Use the ES-DE catalog for system-to-core compatibility and libretro info files for names and supported formats. Preserve explicit per-system core choices and prompt for action if they become unavailable.
+- Use the bundled system catalog for system-to-core compatibility and libretro info files for names and supported formats. Preserve explicit per-system core choices and prompt for action if they become unavailable.
 - Verify core package availability before offering installation. Leave authentication and package prompts to the native tools on the terminal.
 - Use XDG configuration and data directories, human-readable files, and atomic replacements. Preserve favorites, history, and edited arcade references across unavailable storage and upgrades.
 - Keep FBNeo and MAME reference files independent and use upstream machine lists. Keep external reference files read-only. Distribute only empty reference templates. Keep user-imported data out of the repository and distribution packages, and retain upstream attribution in converted files.

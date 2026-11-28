@@ -1,9 +1,10 @@
 # RomStart v0.2.0
 
 RomStart is a Linux terminal library and launcher for RetroArch. Browse your
-ROM library by system, search by title or filename, mark favorites, and return
-to recently played games. RomStart remembers per-system core choices, keeps
-the library open during gameplay, and captures bounded launch diagnostics.
+ROM library by system with automatic folder recognition for 154 gaming systems.
+Search by title or filename, mark favorites, and return to recently played games.
+RomStart remembers per-system core choices, keeps the library open during
+gameplay, and captures bounded launch diagnostics.
 
 - RATui becomes RomStart. Existing profiles are copied into the new XDG
   locations on first launch, with the original profile kept as a backup.
@@ -29,6 +30,6 @@ The native Arch package is unsigned. Verify its download with the supplied
 SHA256 manifest. RomStart and its official icon are MIT-licensed.
 Copyright © 2026 StaleUser0101.
 
-See the [installation instructions](https://github.com/StaleUser0101/RomStart/blob/v0.2.0/README.md),
-[changelog](https://github.com/StaleUser0101/RomStart/blob/v0.2.0/CHANGELOG.md), and
+See the [installation instructions](https://github.com/StaleUser0101/RomStart/blob/main/README.md),
+[changelog](https://github.com/StaleUser0101/RomStart/blob/main/CHANGELOG.md), and
 [third-party notices](https://github.com/StaleUser0101/RomStart/blob/v0.2.0/THIRD_PARTY.md).

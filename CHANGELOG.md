@@ -19,7 +19,7 @@
 ## 0.1.0
 
 - Add the two-panel terminal library, search, favorites, and recently played.
-- Discover nested ROMs in ES-DE system folders and collapse supported multi-disc
+- Discover nested ROMs in recognized system folders and collapse supported multi-disc
   playlists and disc image components.
 - Add XDG persistence, General settings, and native RetroArch launch using
   installed compatible cores.

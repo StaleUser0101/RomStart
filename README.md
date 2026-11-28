@@ -8,7 +8,7 @@ RomStart is a lightweight terminal frontend for RetroArch from StaleUser0101.
 Native package installation and application menu launching were manually
 verified on Omarchy and CachyOS.
 
-- Browse ES-DE-compatible ROM folders and search by title or filename.
+- Browse system-based ROM folders and search by title or filename.
 - Mark favorites, revisit recent games, and choose a RetroArch core per system.
 - Import and edit independent FinalBurn Neo and MAME naming references.
 - Follow the active Omarchy palette live or use the built-in phosphor-green theme.
@@ -144,11 +144,11 @@ with the Python dependencies available.
 
 ## Browse and play
 
-Place ROMs in ES-DE folders such as `nes`, `snes`, or `psx` under
-`~/Games/roms`, or set a different root in General settings. RomStart scans
-nested folders in the background and displays populated systems by default.
-The catalog covers 154 systems with direct RetroArch core entries in the
-upstream Linux definitions. Extension lists are system-wide. Individual cores
+Organize ROMs in system folders such as `nes`, `snes`, or `psx` under
+`~/Games/roms`, or set a different library root in General settings. RomStart
+automatically recognizes system folders using 154 bundled definitions with
+RetroArch core entries. It scans nested folders in the background and displays
+populated systems by default. Extension lists are system-wide. Individual cores
 can support a narrower set of files.
 
 | Key | Action |
@@ -193,7 +193,7 @@ Switch tabs to edit additional settings, then use the shared **Save** or
 
 Open **Systems & Cores** in Settings, select a system, choose a default core,
 and click **Save**. Enable **Show all systems** to include empty systems.
-The list uses the ES-DE catalog for system compatibility and libretro
+The list uses the bundled system catalog for core compatibility and libretro
 `.info` files for friendly names and supported formats. **Automatic** uses
 the first installed compatible core in catalog order. An explicit preference
 is stored in `${XDG_CONFIG_HOME:-~/.config}/romstart/cores.toml` and remains selected
@@ -298,8 +298,8 @@ and removed the next time you save Settings.
 
 ## Known limitations
 
-Disc handling recognizes M3U, CUE, GDI, CCD, MDS, and TOC references. System
-compatibility comes from ES-DE’s Linux catalog. Custom ES-DE definitions and
+Disc handling recognizes M3U, CUE, GDI, CCD, MDS, and TOC references.
+RomStart uses its bundled system definitions. Custom system definitions and
 standalone emulator commands are outside RomStart’s scope. Installed cores may
 support fewer formats than the system-wide extension list. Controller
 navigation, scraping, ROM auditing, and BIOS management are outside the app.
@@ -307,10 +307,9 @@ navigation, scraping, ROM auditing, and BIOS management are outside the app.
 ## License and attribution
 
 Copyright © 2026 StaleUser0101. RomStart and its official icon are distributed
-under the [MIT license](LICENSE). The system catalog
-derives from the ES-DE Linux definitions. The [third-party notices](THIRD_PARTY.md)
-record attribution, source provenance, and terms for the arcade reference
-sources. The official RomStart icon is the approved PNG artwork.
+under the [MIT license](LICENSE). The [third-party notices](THIRD_PARTY.md)
+record the bundled system catalog’s source and license, along with attribution
+and terms for the arcade reference sources. The official RomStart icon is the approved PNG artwork.
 
 ## Tests
 

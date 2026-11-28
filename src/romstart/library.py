@@ -1,4 +1,4 @@
-"""Read-only discovery of games in ES-DE system folders."""
+"""Read-only discovery of games in recognized system folders."""
 
 import json
 import os
