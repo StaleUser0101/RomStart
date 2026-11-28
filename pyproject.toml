@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "romstart"
 version = "0.2.0"
+authors = [{name = "StaleUser0101"}]
 description = "Browse. Select. Play. A Linux terminal frontend for RetroArch."
 readme = "README.md"
 requires-python = ">=3.11"

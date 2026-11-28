@@ -1,6 +1,6 @@
 # RomStart project instructions
 
-- Use the display name RomStart and the tagline “Browse. Select. Play.” The Python package, executable, and future Arch package are `romstart`. The future repository is `StaleUser0101/RomStart`.
+- Use the display name RomStart and the tagline “Browse. Select. Play.” The Python package, executable, and future Arch package are `romstart`. The public repository is `StaleUser0101/RomStart`.
 - Keep Python and Textual as the implementation stack. Target native Omarchy first, CachyOS second, and other Linux distributions where practical.
 - Use ES-DE Linux definitions for ROM folders and extensions and filter for RetroArch systems. Record source revisions and licenses when updating bundled data.
 - Treat ROM libraries, RetroArch settings and data, and Omarchy themes as read-only from RomStart. Launch only RetroArch with a subprocess argument list. Obtain explicit approval before any system package installation.
@@ -12,5 +12,5 @@
 - Keep the interface compact and responsive. Support keyboard and mouse throughout, protect input fields from global shortcuts, and follow valid active Omarchy palettes live, with the built-in RomStart phosphor-green theme as the automatic fallback.
 - Exclude artwork, video previews, scraping, standalone emulators, per-game core overrides, playlist importing, controller navigation, playtime tracking, ROM or BIOS downloading, auditing or rebuilding, RetroArch configuration editing, database engines, and telemetry.
 - Keep the repository free of private identifiers, machine-specific paths and configuration, credentials, ROMs, BIOS files, and real collection names. Use synthetic fixtures.
-- Keep version metadata, changelog, and usage documentation consistent. Use MIT for RomStart code and preserve third-party notices.
+- Keep version metadata, changelog, and usage documentation consistent. Use StaleUser0101 for project authorship and copyright. Use MIT for RomStart and its official icon, and preserve third-party notices.
 - Develop incrementally. Run `PYTHONPATH=src python -m unittest discover -s tests -v` before handing off a milestone. Obtain authorization before publishing, pushing, or creating the public repository.

@@ -1,4 +1,4 @@
-include TESTING.md
+include TESTING.md CHANGELOG.md RELEASE_NOTES.md
 include scripts/generate_arcade_references.py
 
 include assets/branding/romstart.png

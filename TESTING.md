@@ -1,5 +1,11 @@
 # Development testing notes
 
+## v0.2.0 release compatibility
+
+StaleUser0101 confirmed native package installation and successful manual
+application testing on Omarchy and CachyOS. The approved icon and desktop
+entry appeared in the application menus and opened RomStart in a terminal.
+
 ## Manual checks
 
 - In pre-rename testing on Omarchy, PlayStation games launched successfully after

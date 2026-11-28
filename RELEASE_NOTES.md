@@ -14,6 +14,9 @@ the library open during gameplay, and captures bounded launch diagnostics.
 - The application menu uses the official RomStart icon and opens the app in
   the desktop’s configured terminal.
 
+Native package installation and application menu launch were manually verified
+on Omarchy and CachyOS.
+
 ## Downloads
 
 - `romstart-0.2.0-1-any.pkg.tar.zst` for Arch Linux, Omarchy, and CachyOS.
@@ -22,5 +25,10 @@ the library open during gameplay, and captures bounded launch diagnostics.
 - `romstart-0.2.0.tar.gz` for source builds.
 - `SHA256SUMS` for verifying the downloads.
 
-See the [installation instructions](README.md), [changelog](CHANGELOG.md), and
-[third-party notices](THIRD_PARTY.md).
+The native Arch package is unsigned. Verify its download with the supplied
+SHA256 manifest. RomStart and its official icon are MIT-licensed.
+Copyright © 2026 StaleUser0101.
+
+See the [installation instructions](https://github.com/StaleUser0101/RomStart/blob/v0.2.0/README.md),
+[changelog](https://github.com/StaleUser0101/RomStart/blob/v0.2.0/CHANGELOG.md), and
+[third-party notices](https://github.com/StaleUser0101/RomStart/blob/v0.2.0/THIRD_PARTY.md).

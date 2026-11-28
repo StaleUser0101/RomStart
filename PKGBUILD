@@ -1,4 +1,4 @@
-# Maintainer: RomStart contributors <romstart@example.invalid>
+# Maintainer: StaleUser0101
 
 pkgname=romstart
 pkgver=0.2.0
@@ -12,7 +12,7 @@ depends=('python>=3.11' 'python-rich>=14.2.0' 'python-textual>=8.2.8'
 makedepends=('python-build' 'python-installer' 'python-setuptools>=1:77')
 optdepends=('retroarch: launch games with compatible libretro cores')
 source=("$pkgname-$pkgver.tar.gz")
-sha256sums=('be6caa1ea539193c2d6ad8b37ef98737f7de4df4aad9b024ee3e6aa79d67cb81')
+sha256sums=('d9aee97aed65a87b49ad384efbaddaee514a6d2252d84a1a700091a5a43c1070')
 
 build() {
   cd "$pkgname-$pkgver"
