@@ -13,6 +13,62 @@ verified on Omarchy and CachyOS.
 - Import and edit independent FinalBurn Neo and MAME naming references.
 - Follow the active Omarchy palette live or use the built-in phosphor-green theme.
 
+## Quick Install
+
+Run as your regular user from an interactive terminal.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/StaleUser0101/RomStart/main/install.sh | bash
+```
+
+To inspect the installer before running it, download a local copy and read it
+with your preferred pager or editor.
+
+```sh
+curl --disable --proto '=https' --proto-redir '=https' -fsSL \
+  https://raw.githubusercontent.com/StaleUser0101/RomStart/main/install.sh -o install.sh
+less install.sh
+bash install.sh
+```
+
+The installer detects your distribution from `/etc/os-release` and selects the
+latest stable GitHub release. On Omarchy, CachyOS, and other Arch-based
+distributions it uses the native Pacman package. On other Linux distributions
+it installs the wheel and its dependencies in a dedicated user-level virtual
+environment. Both methods install the official menu entry and six hicolor PNG
+icons. For standalone menu launching, include `~/.local/bin` in your desktop
+session's `PATH`.
+
+Quick Install requires Bash, curl, Python 3.11+, `sha256sum`, `flock`, and standard
+Linux utilities. Native installation also requires Pacman, `vercmp` for upgrades,
+`bsdtar`, and sudo. The native build requires the system Python major and minor
+version it was packaged for (Python 3.14 for v0.2.0). Standalone requires Python
+venv and ensurepip support (for example, `python3-venv` on Debian and Ubuntu)
+and access to PyPI for dependency wheels.
+
+Quick Install verifies the selected release asset against its published
+`SHA256SUMS` entry and checks the package metadata before asking for confirmation.
+Pacman applies your existing signature policy to the unsigned native package.
+Run Quick Install again to upgrade. A current installation is skipped, and
+newer versions are kept. On an Arch-based distribution, Quick Install can also
+switch an installer-managed standalone installation to Pacman after you
+confirm the migration. Independently managed installs require manual removal
+before switching methods.
+
+Remove a quick-installer standalone installation with the downloaded script
+and remove a native installation with Pacman.
+
+```sh
+bash install.sh --uninstall
+# For a native installation
+sudo pacman -R romstart
+```
+
+Upgrades, migration, and removal preserve settings, core preferences, favorites,
+recently played history, and imported arcade references. RomStart keeps its
+automatic Omarchy theme integration and phosphor-green fallback. Gameplay
+requires RetroArch and compatible libretro cores, which you install separately.
+
 ## Download v0.2.0
 
 | Download | Use |
@@ -43,7 +99,7 @@ The screenshots use a synthetic library and sample paths.
 - An XDG-compatible desktop and a configured terminal for application menu
   launching. The `romstart` command also runs directly in a terminal.
 
-## Install on Arch, Omarchy, or CachyOS
+## Manual install on Arch, Omarchy, or CachyOS
 
 Download `romstart-0.2.0-1-any.pkg.tar.zst` and `SHA256SUMS` from the release
 assets. If you previously installed the menu test, follow the cleanup steps
@@ -67,7 +123,7 @@ license notices. To build locally, place the matching `romstart-0.2.0.tar.gz`
 source distribution alongside the repository’s `PKGBUILD` and run `makepkg`
 with the build dependencies installed.
 
-## Install on other Linux distributions
+## Manual install on other Linux distributions
 
 Download `romstart-0.2.0-py3-none-any.whl` and `SHA256SUMS`. Run these commands
 in a POSIX shell from the download directory. Use a location where the desktop
@@ -99,16 +155,16 @@ environment. To upgrade, repeat the installation with the new wheel. The
 same `romstart.desktop` ID keeps one menu entry. Open the menu and select
 **RomStart** to launch it in the configured terminal.
 
-### Remove a user-level installation
+### Remove a manual user-level installation
 
-For the wheel installation, set `venv_dir` to `"$data_dir/romstart-venv"`.
+For a manual wheel installation, use `"$data_dir/romstart-venv"`.
 For the temporary menu test, use `"$data_dir/romstart-menu-test"` as shown
-below. Run this only for the installation you want to remove. The guard
+instead. Run this only for the installation you want to remove. The guard
 checks the launcher symlink and virtual environment before removing files.
 
 ```sh
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
-venv_dir="$data_dir/romstart-menu-test"
+venv_dir="$data_dir/romstart-venv"
 launcher="$HOME/.local/bin/romstart"
 
 if [ "$(readlink "$launcher")" = "$venv_dir/bin/romstart" ] &&

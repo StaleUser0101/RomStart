@@ -6,6 +6,17 @@ StaleUser0101 confirmed native package installation and successful manual
 application testing on Omarchy and CachyOS. The approved icon and desktop
 entry appeared in the application menus and opened RomStart in a terminal.
 
+## Quick installer on Omarchy
+
+StaleUser0101 confirmed that the installer detected the existing native
+RomStart v0.2.0 package and skipped reinstalling the current version. After
+removing the package with Pacman, the streamed installer verified the release
+package against `SHA256SUMS` and completed a fresh Pacman installation.
+
+The RomStart entry and icon appeared in the application menu. RomStart opened
+from the menu, retained the existing user configuration, and launched a game
+successfully through RetroArch.
+
 ## Manual checks
 
 - In pre-rename testing on Omarchy, PlayStation games launched successfully after
