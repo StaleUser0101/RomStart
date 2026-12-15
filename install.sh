@@ -69,12 +69,13 @@ try:
         if len(matches) != 1:
             raise ValueError("expected one native package for this architecture")
         selected = matches[0]
-    for name in (selected, "SHA256SUMS"):
+    manifest = "SHA256SUMS.txt" if "SHA256SUMS.txt" in names else "SHA256SUMS"
+    for name in (selected, manifest):
         asset = names.get(name)
         if (not asset or asset["state"] != "uploaded"
                 or asset["browser_download_url"] != f"{release_base}/{tag}/{name}"):
             raise ValueError(f"missing or invalid release asset: {name}")
-    print(tag, selected, "SHA256SUMS")
+    print(tag, selected, manifest)
 except (OSError, KeyError, TypeError, ValueError) as error:
     sys.exit(f"Invalid GitHub release metadata: {error}")
 PY
@@ -140,6 +141,31 @@ def matches(path, target):
     return path.is_symlink() and path.readlink() == target
 
 
+template = "romstart/romstart.svg.tpl"
+overlay = current / "share" / template
+
+
+def theme_links(installing):
+    for name in ("arcade", "papercraft"):
+        directory = Path.home() / ".config/omarchy/icons" / name
+        path = directory / overlay.name
+        if directory.is_symlink() or exists(directory / ".git"):
+            continue
+        if matches(path, overlay) or (installing and shutil.which("omarchy-theme-icon-palette")
+                                      and not exists(path) and not exists(directory / "romstart.svg")):
+            yield path, overlay
+
+
+def refresh_icons():
+    if shutil.which("omarchy-theme-set-icons"):
+        env = os.environ.copy()
+        env.setdefault("OMARCHY_PATH", "/usr/share/omarchy")
+        try:
+            subprocess.run(["omarchy-theme-set-icons"], env=env, check=True)
+        except (OSError, subprocess.CalledProcessError):
+            print("RomStart icon refresh deferred until the next theme change.", file=sys.stderr)
+
+
 def validate_wheel(path, version):
     info = f"romstart-{version}.dist-info/"
     wheel_data = f"romstart-{version}.data/data/share/"
@@ -162,6 +188,8 @@ def validate_wheel(path, version):
             raise ValueError(f"wheel requires Python {requires[0]}")
         if wheel_data + desktop not in names:
             raise ValueError("wheel is missing the desktop entry")
+        if version != "0.2.0" and wheel_data + template not in names:
+            raise ValueError("wheel is missing the icon template")
         for icon, size in icons.items():
             with wheel.open(wheel_data + icon) as stream:
                 header = stream.read(24)
@@ -202,9 +230,12 @@ def inspect():
 
 def remove(venv):
     # Validate ownership before unlinking anything. Leave unpacked files alone.
-    for path, target in links.items():
+    overlays = list(theme_links(False))
+    for path, target in (*overlays, *links.items()):
         if matches(path, target):
             path.unlink()
+    if overlays:
+        refresh_icons()
     current.unlink()
     marker.unlink()
     shutil.rmtree(venv)
@@ -237,7 +268,8 @@ def install(old, wheel):
                         "--disable-pip-version-check", "--no-input", "install", "--no-cache-dir",
                         "--only-binary=:all:", "--index-url", "https://pypi.org/simple", wheel],
                        env=env, check=True)
-        for path, target in links.items():
+        overlays = list(theme_links(True)) if (venv / "share" / template).is_file() else []
+        for path, target in (*links.items(), *overlays):
             relative = target.relative_to(current)
             if not stat.S_ISREG((venv / relative).stat().st_mode):
                 raise ValueError(f"wheel did not install {relative}")
@@ -251,6 +283,8 @@ def install(old, wheel):
         pending = venv / ".next"
         pending.symlink_to(venv.name)
         pending.replace(current)
+        if overlays:
+            refresh_icons()
     finally:
         if venv is None or not matches(current, Path(venv.name)):
             for path, target in created_links:
@@ -314,6 +348,9 @@ if (metadata["pkgname"] != ["romstart"] or metadata["pkgver"] != [version]
     for size in 32 48 64 128 256 512; do
         required+=("usr/share/icons/hicolor/${size}x${size}/apps/romstart.png")
     done
+    if [[ $expected_version != 0.2.0-* ]]; then
+        required+=(usr/share/omarchy/icons/{arcade,papercraft}/romstart.svg.tpl)
+    fi
     for target in "${required[@]}"; do
         [[ $'\n'$paths$'\n' == *$'\n'"$target"$'\n'* ||
            $'\n'$paths$'\n' == *$'\n'"./$target"$'\n'* ]] ||

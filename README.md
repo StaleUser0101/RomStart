@@ -5,13 +5,23 @@
 **Browse. Select. Play.**
 
 RomStart is a lightweight terminal frontend for RetroArch from StaleUser0101.
-Native package installation and application menu launching were manually
-verified on Omarchy and CachyOS.
+The native package targets Omarchy and CachyOS.
 
 - Browse system-based ROM folders and search by title or filename.
 - Mark favorites, revisit recent games, and choose a RetroArch core per system.
 - Import and edit independent FinalBurn Neo and MAME naming references.
 - Follow the active Omarchy palette live or use the built-in phosphor-green theme.
+
+## Launcher icon
+
+With Omarchy’s Arcade or Papercraft set, the terminal and controller follow
+the desktop icon palette even while RomStart is closed. Original, missing
+palettes and other desktops use the green PNGs at 32, 48, 64, 128, 256 and
+512 pixels. An existing personal icon takes precedence. The native package
+supplies both templates. Quick Install in standalone mode links them under
+`~/.config/omarchy/icons/{arcade,papercraft}/` when supported, skipping
+personal replacements and cloned sets. Removal leaves personal icons alone.
+If the session is unavailable, the next theme switch refreshes the launcher.
 
 ## Quick Install
 
@@ -42,12 +52,12 @@ session's `PATH`.
 Quick Install requires Bash, curl, Python 3.11+, `sha256sum`, `flock`, and standard
 Linux utilities. Native installation also requires Pacman, `vercmp` for upgrades,
 `bsdtar`, and sudo. The native build requires the system Python major and minor
-version it was packaged for (Python 3.14 for v0.2.0). Standalone requires Python
+version it was packaged for (Python 3.14 for v0.2.1). Standalone requires Python
 venv and ensurepip support (for example, `python3-venv` on Debian and Ubuntu)
 and access to PyPI for dependency wheels.
 
 Quick Install verifies the selected release asset against its published
-`SHA256SUMS` entry and checks the package metadata before asking for confirmation.
+`SHA256SUMS.txt` entry and checks the package metadata before asking for confirmation.
 Pacman applies your existing signature policy to the unsigned native package.
 Run Quick Install again to upgrade. A current installation is skipped, and
 newer versions are kept. On an Arch-based distribution, Quick Install can also
@@ -69,14 +79,14 @@ recently played history, and imported arcade references. RomStart keeps its
 automatic Omarchy theme integration and phosphor-green fallback. Gameplay
 requires RetroArch and compatible libretro cores, which you install separately.
 
-## Download v0.2.0
+## Download v0.2.1
 
 | Download | Use |
 | --- | --- |
-| [Arch package](https://github.com/StaleUser0101/RomStart/releases/download/v0.2.0/romstart-0.2.0-1-any.pkg.tar.zst) | Arch Linux, Omarchy, and CachyOS |
-| [Python wheel](https://github.com/StaleUser0101/RomStart/releases/download/v0.2.0/romstart-0.2.0-py3-none-any.whl) | General Linux installation with Python 3.11+ |
-| [Python source distribution](https://github.com/StaleUser0101/RomStart/releases/download/v0.2.0/romstart-0.2.0.tar.gz) | Build from source |
-| [SHA256SUMS](https://github.com/StaleUser0101/RomStart/releases/download/v0.2.0/SHA256SUMS) | Verify downloads |
+| [Arch package](https://github.com/StaleUser0101/RomStart/releases/download/v0.2.1/romstart-0.2.1-1-any.pkg.tar.zst) | Arch Linux, Omarchy, and CachyOS |
+| [Python wheel](https://github.com/StaleUser0101/RomStart/releases/download/v0.2.1/romstart-0.2.1-py3-none-any.whl) | General Linux installation with Python 3.11+ |
+| [Python source distribution](https://github.com/StaleUser0101/RomStart/releases/download/v0.2.1/romstart-0.2.1.tar.gz) | Build from source |
+| [SHA256SUMS.txt](https://github.com/StaleUser0101/RomStart/releases/download/v0.2.1/SHA256SUMS.txt) | Verify downloads |
 
 The native Arch package is unsigned. Verify the download against the provided
 SHA256 manifest before installation.
@@ -101,13 +111,13 @@ The screenshots use a synthetic library and sample paths.
 
 ## Manual install on Arch, Omarchy, or CachyOS
 
-Download `romstart-0.2.0-1-any.pkg.tar.zst` and `SHA256SUMS` from the release
+Download `romstart-0.2.1-1-any.pkg.tar.zst` and `SHA256SUMS.txt` from the release
 assets. If you previously installed the menu test, follow the cleanup steps
 below first. On an up-to-date system, run from the download directory:
 
 ```sh
-sha256sum --ignore-missing --check SHA256SUMS
-sudo pacman -U ./romstart-0.2.0-1-any.pkg.tar.zst
+sha256sum --ignore-missing --check SHA256SUMS.txt
+sudo pacman -U ./romstart-0.2.1-1-any.pkg.tar.zst
 ```
 
 Launch **RomStart** from the application menu, or run `romstart`. On Omarchy,
@@ -119,23 +129,39 @@ sudo pacman -R romstart
 ```
 
 Pacman installs the command, Python modules, menu entry, hicolor PNGs, and
-license notices. To build locally, place the matching `romstart-0.2.0.tar.gz`
-source distribution alongside the repository’s `PKGBUILD` and run `makepkg`
-with the build dependencies installed.
+license notices. To build locally, place the matching `romstart-0.2.1.tar.gz`
+source distribution alongside `PKGBUILD` and `romstart.install`. For distribution,
+use Arch devtools with the stable core and extra repositories in a fresh
+directory containing only those three files. Run as a regular account.
+
+```sh
+makepkg --verifysource || exit 1
+work=$(mktemp -d) || exit 1
+mkdir "$work/cache" "$work/chroot"
+mkarchroot -c "$work/cache" -C /usr/share/devtools/pacman.conf.d/extra.conf \
+  -M /usr/share/devtools/makepkg.conf.d/x86_64.conf "$work/chroot/root" \
+  base-devel python python-rich python-textual hicolor-icon-theme \
+  python-build python-installer python-setuptools || exit 1
+PACKAGER=StaleUser0101 makechrootpkg -c -r "$work/chroot" -l clean || exit 1
+bsdtar -xOf romstart-*.pkg.tar.zst .PKGINFO .BUILDINFO
+```
+
+Check the installed dependency list against the chroot, inspect paths and
+packager identity, and retain the generated metadata intact.
 
 ## Manual install on other Linux distributions
 
-Download `romstart-0.2.0-py3-none-any.whl` and `SHA256SUMS`. Run these commands
+Download `romstart-0.2.1-py3-none-any.whl` and `SHA256SUMS.txt`. Run these commands
 in a POSIX shell from the download directory. Use a location where the desktop
 session can find `~/.local/bin` on its `PATH`. If you previously installed the
 menu test, follow the cleanup steps below first.
 
 ```sh
-sha256sum --ignore-missing --check SHA256SUMS
+sha256sum --ignore-missing --check SHA256SUMS.txt
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 venv_dir="$data_dir/romstart-venv"
 python3 -m venv "$venv_dir"
-"$venv_dir/bin/python" -m pip install --upgrade ./romstart-0.2.0-py3-none-any.whl
+"$venv_dir/bin/python" -m pip install --upgrade ./romstart-0.2.1-py3-none-any.whl
 mkdir -p "$HOME/.local/bin"
 if [ "$(readlink "$HOME/.local/bin/romstart")" != "$venv_dir/bin/romstart" ]; then
     ln -sT "$venv_dir/bin/romstart" "$HOME/.local/bin/romstart"
@@ -146,6 +172,16 @@ for size in 32 48 64 128 256 512; do
     icon="icons/hicolor/${size}x${size}/apps/romstart.png"
     install -Dm644 "$venv_dir/share/$icon" "$data_dir/$icon"
 done
+if command -v omarchy-theme-icon-palette >/dev/null; then
+    for set in arcade papercraft; do
+        dir="$HOME/.config/omarchy/icons/$set"
+        [ ! -L "$dir" ] && [ ! -e "$dir/.git" ] && [ ! -e "$dir/romstart.svg" ] &&
+            [ ! -L "$dir/romstart.svg" ] && [ ! -e "$dir/romstart.svg.tpl" ] &&
+            [ ! -L "$dir/romstart.svg.tpl" ] && mkdir -p "$dir" &&
+            ln -sT "$venv_dir/share/romstart/romstart.svg.tpl" "$dir/romstart.svg.tpl"
+    done
+    omarchy-theme-set-icons
+fi
 command -v romstart
 ```
 
@@ -174,6 +210,13 @@ if [ "$(readlink "$launcher")" = "$venv_dir/bin/romstart" ] &&
     for size in 32 48 64 128 256 512; do
         rm -f -- "$data_dir/icons/hicolor/${size}x${size}/apps/romstart.png"
     done
+    for set in arcade papercraft; do
+        link="$HOME/.config/omarchy/icons/$set/romstart.svg.tpl"
+        if [ "$(readlink "$link")" = "$venv_dir/share/romstart/romstart.svg.tpl" ]; then
+            rm -- "$link"
+        fi
+    done
+    command -v omarchy-theme-set-icons >/dev/null && omarchy-theme-set-icons
     rm -r -- "$venv_dir"
 else
     printf '%s\n' 'RomStart launcher or environment differs from the expected installation.'
@@ -357,15 +400,16 @@ and removed the next time you save Settings.
 Disc handling recognizes M3U, CUE, GDI, CCD, MDS, and TOC references.
 RomStart uses its bundled system definitions. Custom system definitions and
 standalone emulator commands are outside RomStart’s scope. Installed cores may
-support fewer formats than the system-wide extension list. Controller
-navigation, scraping, ROM auditing, and BIOS management are outside the app.
+support fewer formats than the system-wide extension list. v0.2.1 uses
+keyboard and mouse. RomStart is in maintenance mode.
+Scraping, ROM auditing, and BIOS management remain outside the app.
 
 ## License and attribution
 
 Copyright © 2026 StaleUser0101. RomStart and its official icon are distributed
 under the [MIT license](LICENSE). The [third-party notices](THIRD_PARTY.md)
 record the bundled system catalog’s source and license, along with attribution
-and terms for the arcade reference sources. The official RomStart icon is the approved PNG artwork.
+and terms for the arcade reference sources.
 
 ## Tests
 

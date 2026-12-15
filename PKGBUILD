@@ -1,8 +1,9 @@
 # Maintainer: StaleUser0101
 
 pkgname=romstart
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
+install=romstart.install
 pkgdesc='A Linux terminal frontend for RetroArch'
 arch=('any')
 url='https://github.com/StaleUser0101/RomStart'
@@ -12,7 +13,7 @@ depends=('python>=3.11' 'python-rich>=14.2.0' 'python-textual>=8.2.8'
 makedepends=('python-build' 'python-installer' 'python-setuptools>=1:77')
 optdepends=('retroarch: launch games with compatible libretro cores')
 source=("$pkgname-$pkgver.tar.gz")
-sha256sums=('d9aee97aed65a87b49ad384efbaddaee514a6d2252d84a1a700091a5a43c1070')
+sha256sums=('6b8e8462f1ce074cc55aa7c5cb604c05bd104656335664015205f692abf1b506')
 
 build() {
   cd "$pkgname-$pkgver"
@@ -29,6 +30,9 @@ check() {
 package() {
   cd "$pkgname-$pkgver"
   python -m installer --destdir="$pkgdir" dist/*.whl
+  for set in arcade papercraft; do
+    install -Dm644 assets/branding/romstart.svg.tpl "$pkgdir/usr/share/omarchy/icons/$set/romstart.svg.tpl"
+  done
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 THIRD_PARTY.md "$pkgdir/usr/share/licenses/$pkgname/THIRD_PARTY.md"
 }

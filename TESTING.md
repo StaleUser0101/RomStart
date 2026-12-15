@@ -1,9 +1,17 @@
 # Development testing notes
 
+## Launcher checks
+
+Run `python -m unittest discover -s tests/installer -v` separately for isolated
+quick installer tests. The main suite exercises the native renderer when
+available. Check the final package in the application menu after installation,
+upgrade and removal. Switch between Arcade, Papercraft and Original and verify
+personal icons survive. Check that the command opens the same library.
+
 ## v0.2.0 release compatibility
 
 StaleUser0101 confirmed native package installation and successful manual
-application testing on Omarchy and CachyOS. The approved icon and desktop
+application testing on Omarchy and CachyOS. The icon and desktop
 entry appeared in the application menus and opened RomStart in a terminal.
 
 ## Quick installer on Omarchy
@@ -20,9 +28,8 @@ successfully through RetroArch.
 ## Manual checks
 
 - In pre-rename testing on Omarchy, PlayStation games launched successfully after
-  explicitly selecting the installed **Beetle PSX HW** core. User-confirmed
-  during manual testing.
-- The user also confirmed successful FinalBurn Neo and Game Boy Advance
+  explicitly selecting the installed **Beetle PSX HW** core.
+- Manual checks also covered FinalBurn Neo and Game Boy Advance
   gameplay, the background RetroArch launch behavior, and the redesigned
   tabbed Settings interface.
 
@@ -56,7 +63,7 @@ successfully through RetroArch.
 
 ## Library review
 
-The user confirmed successful completion of all Milestone 4 manual library checks.
+The following library checks passed during manual testing.
 
 1. Run `PYTHONPATH=src python -m romstart`. Open a populated system and search
    for part of a cleaned name or original ROM basename. Try an unmatched

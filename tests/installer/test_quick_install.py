@@ -81,6 +81,8 @@ elif name == "bsdtar":
         print("usr/lib/python" + os.environ["PACKAGE_PYTHON"] +
               "/site-packages/romstart/__init__.py")
         print("usr/share/applications/romstart.desktop")
+        for name in ("arcade", "papercraft"):
+            print(f"usr/share/omarchy/icons/{name}/romstart.svg.tpl")
         for n in (32, 48, 64, 128, 256, 512):
             print(f"usr/share/icons/hicolor/{n}x{n}/apps/romstart.png")
 elif name == "vercmp":
@@ -158,6 +160,8 @@ class QuickInstallTests(unittest.TestCase):
             if entry_point:
                 wheel.writestr("romstart-4.5.6.dist-info/entry_points.txt",
                                "[console_scripts]\nromstart = romstart:main\n")
+            wheel.write(INSTALLER.parent / "assets/branding/romstart.svg.tpl",
+                        "romstart-4.5.6.data/data/share/romstart/romstart.svg.tpl")
             for path in (MENU, *ICONS):
                 wheel.write(ASSETS / path, "romstart-4.5.6.data/data/share/" + path)
             record = "romstart-4.5.6.dist-info/RECORD"
@@ -232,6 +236,26 @@ class QuickInstallTests(unittest.TestCase):
                 self.assertIn("Installation method: native", self.run_install(piped=True))
                 self.assertEqual((self.fixture / "native").read_text(), "4.5.6-2")
                 (self.fixture / "native").unlink()
+
+    def test_theme_upgrade_and_override(self):
+        self.seed_standalone()
+        sets = self.home / ".config/omarchy/icons"
+        self.assertFalse(sets.exists())
+        custom = sets / "arcade/romstart.svg"
+        custom.parent.mkdir(parents=True)
+        custom.write_text("custom")
+        (self.commands / "omarchy-theme-icon-palette").symlink_to("/usr/bin/true")
+        refresh = self.commands / "omarchy-theme-set-icons"
+        refresh.write_text('#!/bin/bash\necho refresh >> "$HOME/events"\n')
+        refresh.chmod(0o755)
+        self.run_install()
+        link = sets / "papercraft/romstart.svg.tpl"
+        self.assertTrue(link.is_symlink() and link.is_file())
+        self.assertFalse(custom.with_suffix(".svg.tpl").is_symlink())
+        self.run_install(uninstall=True)
+        self.assertFalse(link.is_symlink())
+        self.assertEqual(custom.read_text(), "custom")
+        self.assertEqual((self.home / "events").read_text().splitlines(), ["refresh"] * 2)
 
     def test_standalone_install_and_removal_preserve_profile(self):
         self.set_distro("ubuntu", "debian")

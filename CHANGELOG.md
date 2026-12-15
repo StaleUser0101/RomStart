@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Redraw the terminal and controller icon for small launchers and high-density displays.
+- Follow Omarchy’s Arcade and Papercraft palettes and retain six full-color PNG sizes.
+- Refresh managed launcher icons during installation, upgrade and removal.
+
 ## 0.2.0
 
 - Rename RATui to RomStart. Use `romstart` for the command and Python package,
@@ -11,7 +17,7 @@
   dimensions, and display-title normalization.
 - Use the built-in phosphor-green RomStart theme whenever a valid Omarchy
   palette is unavailable. Resume the active Omarchy theme automatically.
-- Add the approved RomStart PNG icon and a Linux desktop entry that launches
+- Add the RomStart PNG icon and a Linux desktop entry that launches
   RomStart in the desktop’s terminal.
 - Package RomStart for Arch Linux and provide a Python wheel with Linux menu
   assets and an isolated installation workflow.
