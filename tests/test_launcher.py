@@ -38,7 +38,9 @@ class LauncherTests(unittest.TestCase):
             self.assertNotEqual(revision, (current / "icons.revision").read_bytes())
             self.assertEqual(ElementTree.parse(link).getroot().get("viewBox"), "0 0 512 512")
             self.assertIn(color, link.read_text())
-            self.assertIn("#bb44cc", link.read_text())
+            paints = {value for element in ElementTree.parse(link).iter()
+                      for key, value in element.items() if key in ("stroke", "fill")}
+            self.assertEqual(paints, {color, "#0b1012", "none"})
             self.assertNotIn("{{", link.read_text())
             custom = home / ".config/omarchy/icons" / name / "romstart.svg"
             custom.parent.mkdir(parents=True)
