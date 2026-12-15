@@ -13,7 +13,7 @@ depends=('python>=3.11' 'python-rich>=14.2.0' 'python-textual>=8.2.8'
 makedepends=('python-build' 'python-installer' 'python-setuptools>=1:77')
 optdepends=('retroarch: launch games with compatible libretro cores')
 source=("$pkgname-$pkgver.tar.gz")
-sha256sums=('6b8e8462f1ce074cc55aa7c5cb604c05bd104656335664015205f692abf1b506')
+sha256sums=('74ce77919597f01de697a257b477df590eb74baa5e6b0a46a9edabe5712724c9')
 
 build() {
   cd "$pkgname-$pkgver"
