@@ -1,5 +1,6 @@
 """Exercise the installed Omarchy renderer without changing the active session."""
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -38,10 +39,15 @@ class LauncherTests(unittest.TestCase):
             self.assertNotEqual(revision, (current / "icons.revision").read_bytes())
             self.assertEqual(ElementTree.parse(link).getroot().get("viewBox"), "0 0 512 512")
             self.assertIn(color, link.read_text())
-            paints = {value for element in ElementTree.parse(link).iter()
-                      for key, value in element.items() if key in ("stroke", "fill")}
-            self.assertEqual(paints, {color, "#0b1012", "none"})
-            self.assertNotIn("{{", link.read_text())
+            master = template.with_suffix("").read_text()
+            rendered = link.read_text()
+            self.assertNotIn("#bb44cc", rendered)
+            self.assertNotIn("{{", rendered)
+            # Only the main accent and its highlight may change.
+            highlight = re.search(r'id="frame"[^>]*>\s*<stop stop-color="(#[0-9a-fA-F]{6})"', rendered)
+            self.assertIsNotNone(highlight)
+            expected = master.replace("#63d945", color).replace("#8bee69", highlight[1])
+            self.assertEqual(rendered.strip(), expected.strip())
             custom = home / ".config/omarchy/icons" / name / "romstart.svg"
             custom.parent.mkdir(parents=True)
             custom.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
